@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIGHT CITY 2099 // Gestor de Equipo — Developed by VDP · Vulgar Display of Power, 2099</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f; --bg2:#0c1018; --panel:#10151f; --panel2:#161d2b;
+  --line:#1f2a3d; --cyan:#00f0ff; --yellow:#fcee0a; --magenta:#ff2e63;
+  --green:#39ff14; --dim:#6b7a94; --txt:#cdd9ec; --txt2:#8b9bb6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:'Chakra Petch',sans-serif; font-size:15px; line-height:1.45;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(0,240,255,.07), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(255,46,99,.07), transparent 42%),
+    repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.18) 2px 3px);
+  background-attachment:fixed; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:'Share Tech Mono',monospace}
+a{color:var(--cyan)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--line);border:1px solid #2a3852}
+::selection{background:var(--cyan);color:#000}
+
+header{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg,#0a0e16 0%,rgba(10,14,22,.92) 100%);
+  border-bottom:1px solid var(--line); backdrop-filter:blur(6px);
+  padding:10px 18px; display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.logo{font-weight:700;font-size:20px;letter-spacing:2px;color:var(--cyan);
+  text-shadow:0 0 12px rgba(0,240,255,.5);white-space:nowrap}
+.logo b{color:var(--yellow)}
+.logo span{color:var(--magenta)}
+.tag-2099{font-family:'Share Tech Mono';color:var(--dim);font-size:11px;border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+.vdp{font-family:'Share Tech Mono';font-size:10px;letter-spacing:1px;color:var(--magenta);opacity:.85;text-transform:uppercase;white-space:nowrap}
+.vdp b{color:var(--cyan)}
+.spacer{flex:1}
+header .btn{font-size:12px;padding:6px 10px}
+
+.wrap{max-width:1320px;margin:0 auto;padding:18px;display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;position:relative}
+.card::before{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(0,240,255,.04)}
+.card h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);
+  padding:11px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 8px var(--cyan)}
+.card .body{padding:14px}
+.sticky{position:sticky;top:70px}
+
+label{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--txt2);margin:10px 0 4px}
+input,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+  padding:9px 10px;border-radius:5px;font-family:'Chakra Petch';font-size:14px;outline:none}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,240,255,.15)}
+.mono input{font-family:'Share Tech Mono'}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+.btn{background:var(--bg2);border:1px solid var(--line);color:var(--txt);cursor:pointer;
+  padding:8px 12px;border-radius:5px;font-family:'Chakra Petch';font-weight:600;font-size:13px;
+  letter-spacing:.5px;transition:.12s}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.primary{background:linear-gradient(180deg,#003b40,#00262b);border-color:var(--cyan);color:var(--cyan)}
+.btn.warn{border-color:var(--magenta);color:var(--magenta)}
+.btn.tiny{padding:4px 8px;font-size:11px}
+.btn.add{border-color:var(--green);color:var(--green)}
+.btn.add:hover{background:rgba(57,255,20,.1)}
+
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line)}
+.stat:last-child{border-bottom:none}
+.stat .k{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--txt2)}
+.stat .v{font-family:'Share Tech Mono';font-size:18px;color:var(--cyan)}
+.stat .v.eddies{color:var(--yellow)}
+.stat .v.neg{color:var(--magenta);text-shadow:0 0 8px rgba(255,46,99,.5)}
+.stat .v.ok{color:var(--green)}
+
+.bar{height:8px;background:var(--bg2);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:5px}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));transition:.25s}
+.bar.over > i{background:linear-gradient(90deg,var(--magenta),#ff7b00)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0}
+.tab{font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:7px 11px;border:1px solid var(--line);
+  border-radius:5px 5px 0 0;cursor:pointer;color:var(--txt2);background:var(--bg2)}
+.tab.active{color:var(--cyan);border-color:var(--cyan);border-bottom-color:var(--panel);background:var(--panel)}
+
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.toolbar input[type=text]{flex:1;min-width:160px}
+.chk{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt2);cursor:pointer;white-space:nowrap}
+.chk input{width:auto}
+
+.slotbtns{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0}
+.slotbtn{font-size:11px;padding:6px 9px;border:1px solid var(--line);border-radius:4px;cursor:pointer;color:var(--txt2);background:var(--bg2)}
+.slotbtn.active{color:var(--yellow);border-color:var(--yellow)}
+
+.list{padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.item{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--panel2);position:relative}
+.item.rec{border-color:rgba(252,238,10,.5);box-shadow:0 0 0 1px rgba(252,238,10,.12)}
+.item .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.item .nm{font-weight:600;font-size:15px;color:var(--txt)}
+.item .meta{font-size:11px;color:var(--dim);font-family:'Share Tech Mono';margin-top:2px}
+.item .eff{font-size:12px;color:var(--txt2);margin-top:6px}
+.recbadge{font-size:9px;letter-spacing:1px;color:#000;background:var(--yellow);padding:2px 5px;border-radius:3px;font-weight:700;white-space:nowrap}
+.price{font-family:'Share Tech Mono';color:var(--yellow);font-size:14px;white-space:nowrap}
+.tiers{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.tierbtn{font-family:'Share Tech Mono';font-size:11px;padding:5px 7px;border:1px solid var(--line);border-radius:4px;
+  cursor:pointer;background:var(--bg2);color:var(--txt2);text-align:center;line-height:1.2}
+.tierbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.tierbtn.sel{border-color:var(--green);color:var(--green);background:rgba(57,255,20,.08)}
+.tierbtn b{display:block;color:var(--yellow);font-size:11px}
+.tierbtn.t6 b{color:var(--magenta)}
+
+.build-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.build-item .bn{flex:1}
+.build-item .bn small{display:block;color:var(--dim);font-family:'Share Tech Mono';font-size:10px}
+.build-item .bp{font-family:'Share Tech Mono';color:var(--yellow);font-size:12px}
+.grp-h{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);margin:10px 0 2px;opacity:.8}
+.empty{color:var(--dim);font-size:13px;text-align:center;padding:18px;font-style:italic}
+
+.sug-card{border:1px solid var(--line);border-radius:6px;padding:11px;background:var(--panel2)}
+.sug-card .sh{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--magenta);margin-bottom:6px}
+.warnbox{background:rgba(255,46,99,.1);border:1px solid var(--magenta);color:#ffb3c4;padding:9px 12px;border-radius:6px;font-size:12px;margin:10px 14px}
+.note{font-size:11px;color:var(--dim);padding:6px 14px 12px;line-height:1.5}
+.pill{display:inline-block;font-size:10px;font-family:'Share Tech Mono';color:var(--dim);border:1px solid var(--line);padding:1px 6px;border-radius:10px;margin-left:5px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--panel);border:1px solid var(--cyan);border-radius:8px;max-width:560px;width:100%;max-height:80vh;overflow:auto}
+.modal .body textarea{width:100%;height:200px;background:var(--bg2);border:1px solid var(--line);color:var(--txt);font-family:'Share Tech Mono';font-size:11px;padding:10px;border-radius:5px}
+.flash{animation:flash .5s}
+@keyframes flash{0%{background:rgba(57,255,20,.25)}100%{}}
+
+/* ---------- GROUP VIEW ---------- */
+.grp-player{border:1px solid var(--line);border-radius:6px;padding:11px 13px;background:var(--panel2);margin-bottom:9px;cursor:pointer;transition:.12s}
+.grp-player:hover{border-color:var(--cyan)}
+.grp-player.cur{border-color:var(--yellow)}
+.grp-player .gp-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.grp-player .gp-name{font-weight:600;font-size:15px;color:var(--txt)}
+.grp-player .gp-arch{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.grp-player .gp-stats{display:flex;gap:14px;margin-top:7px;font-family:'Share Tech Mono';font-size:12px;flex-wrap:wrap}
+.grp-player .gp-stats b{color:var(--yellow)}
+.grp-player .gp-stats .neg{color:var(--magenta)}
+.grp-total{font-family:'Share Tech Mono';font-size:13px;color:var(--txt2);border-top:1px solid var(--line);margin-top:6px;padding-top:10px;display:flex;justify-content:space-between}
+.grp-total b{color:var(--cyan)}
+
+/* ---------- MOBILE BOTTOM HUD ---------- */
+#mobileHud{display:none}
+#mobileHud{position:fixed;left:0;right:0;bottom:0;z-index:60;
+  background:linear-gradient(0deg,#0a0e16 60%,rgba(10,14,22,.95));
+  border-top:1px solid var(--cyan);box-shadow:0 -6px 18px rgba(0,0,0,.5);
+  padding:8px 14px;align-items:center;gap:14px;backdrop-filter:blur(6px)}
+#mobileHud .mh-col{display:flex;flex-direction:column;line-height:1.1}
+#mobileHud .mh-k{font-size:9px;letter-spacing:1px;color:var(--txt2)}
+#mobileHud .mh-v{font-family:'Share Tech Mono';font-size:16px;color:var(--cyan)}
+#mobileHud .mh-v.neg{color:var(--magenta)}
+#mobileHud .mh-v.ok{color:var(--green)}
+#mobileHud #mhBtn{margin-left:auto;white-space:nowrap}
+
+/* ---------- MOBILE LAYOUT & TOUCH TARGETS ---------- */
+@media(max-width:760px){
+  header{padding:9px 12px;gap:10px}
+  .logo{font-size:17px}
+  .vdp{font-size:8px;letter-spacing:.5px;white-space:normal;flex-basis:100%;order:5}
+  .wrap{padding:12px;gap:14px;padding-bottom:84px}
+  /* inputs at 16px stop iOS auto-zoom on focus */
+  input,select{font-size:16px;padding:11px 12px}
+  .btn{padding:10px 13px;font-size:14px}
+  .btn.tiny{padding:7px 11px;font-size:12px}
+  /* tabs: single row, swipe horizontally */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 0;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;font-size:13px;padding:11px 14px}
+  .slotbtns{gap:8px}
+  .slotbtn{font-size:13px;padding:9px 12px}
+  .tierbtn{font-size:13px;padding:9px 10px;min-width:58px}
+  .toolbar{gap:8px}
+  .toolbar input[type=text]{flex:1 1 100%}
+  .chk{font-size:13px}
+  /* let the page scroll instead of a nested scrollbox */
+  .list{max-height:none;overflow:visible}
+  .item .nm{font-size:16px}
+  .sticky{position:static}
+  #mobileHud{display:flex}
+  /* full-screen modals */
+  .modal-bg{padding:0;align-items:stretch}
+  .modal{max-width:none;width:100%;max-height:100%;height:100%;border-radius:0;border-left:none;border-right:none}
+}
+
+/* ---------- PRINT / PDF ---------- */
+#printArea{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;inset:0;padding:24px;color:#000;font-family:'Chakra Petch',sans-serif}
+  #printArea h1{font-size:20px;margin-bottom:2px;color:#000}
+  #printArea .p-sub{font-size:11px;color:#444;margin-bottom:14px;font-family:'Share Tech Mono'}
+  #printArea .p-stats{display:flex;gap:24px;margin-bottom:14px;font-family:'Share Tech Mono';font-size:13px}
+  #printArea .p-grp{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin:12px 0 4px;border-bottom:1px solid #999;padding-bottom:2px}
+  #printArea .p-row{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px dotted #ccc}
+  #printArea .p-foot{margin-top:20px;font-size:10px;color:#666;font-family:'Share Tech Mono'}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NIGHT<b>CITY</b><span>//</span>2099</div>
+  <span class="tag-2099">GESTOR DE EQUIPO · LEGADO</span>
+  <span class="vdp">DEVELOPED BY <b>VDP</b> · VULGAR DISPLAY OF POWER, 2099</span>
+  <div class="spacer"></div>
+  <select id="playerSelect" style="width:auto;min-width:150px"></select>
+  <button class="btn" id="newPlayerBtn">+ Personaje</button>
+  <button class="btn" id="groupBtn">👥 Grupo</button>
+  <button class="btn" id="ioBtn">⇅ Guardar/Cargar</button>
+</header>
+
+<div class="wrap">
+  <!-- LEFT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <div class="card">
+      <h2><span class="dot"></span>Personaje</h2>
+      <div class="body">
+        <label>Nombre del personaje</label>
+        <input type="text" id="charName" placeholder="V, Johnny, Lucy...">
+        <label>Rol / Arquetipo</label>
+        <select id="archetype">
+          <option value="berserk">🩸 Tanque / Berserker</option>
+          <option value="sigilo">🥷 Ninja / Sigilo</option>
+          <option value="netrunner">💻 Netrunner / Hacker</option>
+          <option value="tirador">🔫 Solo / Tirador</option>
+          <option value="soporte">⚕️ Médico / Soporte</option>
+        </select>
+        <label>Eddies (€$) en la billetera</label>
+        <div class="mono"><input type="text" id="wallet" inputmode="numeric" placeholder="0"></div>
+        <div class="row3">
+          <div><label>DET</label><div class="mono"><input type="number" id="det" value="0"></div></div>
+          <div><label>CON</label><div class="mono"><input type="number" id="con" value="0"></div></div>
+          <div><label>Carga máx.</label><div class="mono"><input type="number" id="cargaMax" placeholder="auto"></div></div>
+        </div>
+        <div class="note" id="cargaHint" style="padding-left:0">Carga máx. = DET + (CON / 2). Editá el campo si tu máster usa otro valor.</div>
+        <label>Notas (deudas, favores, pendientes...)</label>
+        <textarea id="charNote" rows="2" style="width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);font-family:'Chakra Petch';font-size:14px;padding:9px 10px;border-radius:5px;resize:vertical" placeholder="Le debo 2000 e$ a..."></textarea>
+      </div>
+    </div>
+
+    <div class="card sticky">
+      <h2><span class="dot" style="background:var(--yellow);box-shadow:0 0 8px var(--yellow)"></span>Balance</h2>
+      <div class="body">
+        <div class="stat"><span class="k">Billetera</span><span class="v eddies mono" id="sWallet">€$ 0</span></div>
+        <div class="stat"><span class="k">Gastado</span><span class="v mono" id="sSpent">€$ 0</span></div>
+        <div class="stat"><span class="k">Restante</span><span class="v eddies mono" id="sLeft">€$ 0</span></div>
+        <div style="margin-top:12px">
+          <div class="stat" style="border-bottom:none;padding-bottom:2px">
+            <span class="k">Carga de implantes</span>
+            <span class="v mono" id="sCarga">0 / 0</span>
+          </div>
+          <div class="bar" id="cargaBar"><i style="width:0%"></i></div>
+        </div>
+        <div id="overWarn"></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn primary" id="suggestBtn" style="flex:1">★ Sugerir equipo</button>
+          <button class="btn warn tiny" id="clearBtn">Vaciar</button>
+        </div>
+        <div class="grp-h" style="margin-top:16px">Equipo seleccionado</div>
+        <div id="buildList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="card">
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Buscar por nombre o efecto...">
+      <label class="chk"><input type="checkbox" id="onlyRec"> Solo recomendado p/ mi rol</label>
+      <label class="chk"><input type="checkbox" id="onlyAfford"> Solo lo que puedo pagar</label>
+      <select id="sortBy" style="width:auto;min-width:130px">
+        <option value="default">Orden original</option>
+        <option value="price-asc">Precio: menor a mayor</option>
+        <option value="price-desc">Precio: mayor a menor</option>
+      </select>
+    </div>
+    <div id="slotbar" class="slotbtns"></div>
+    <div class="note" id="catNote"></div>
+    <div class="list" id="catalogList"></div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM HUD -->
+<div id="mobileHud">
+  <div class="mh-col"><span class="mh-k">RESTANTE</span><span class="mh-v" id="mhLeft">€$ 0</span></div>
+  <div class="mh-col"><span class="mh-k">CARGA</span><span class="mh-v" id="mhCarga">0 / 0</span></div>
+  <button class="btn primary tiny" id="mhBtn">▲ Balance</button>
+</div>
+
+<!-- SUGGESTION MODAL -->
+<div class="modal-bg" id="sugModal">
+  <div class="modal">
+    <h2 style="justify-content:space-between"><span><span class="dot" style="background:var(--magenta);box-shadow:0 0 8px var(--magenta)"></span>Kit sugerido</span>
+      <span class="btn tiny" id="sugClose" style="cursor:pointer">✕</span></h2>
+    <div class="body" id="sugBody"></div>
+  </div>
+</div>
+
+<!-- IO MODAL -->
+<div class="modal-bg" id="ioModal">
+  <div class="modal">
+    <h2 style="justify-content:space-between"><span><span class="dot"></span>Guardar / Cargar</span>
+      <span class="btn tiny" id="ioClose" style="cursor:pointer">✕</span></h2>
+    <div class="body">
+      <p style="font-size:12px;color:var(--txt2);margin-bottom:8px">Tus personajes se guardan solos en este navegador. Para pasarle un build a un amigo podés copiar el texto de abajo (que lo pegue con "Importar"), copiar un <b>link</b> que se abre con el personaje ya cargado, o imprimirlo a PDF.</p>
+      <textarea id="ioText" class="mono"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn" id="ioExport">⇩ Exportar este personaje</button>
+        <button class="btn primary" id="ioImport">⇧ Importar</button>
+        <button class="btn" id="ioLink">🔗 Copiar link para compartir</button>
+        <button class="btn" id="ioPrint">🖨 Imprimir / PDF</button>
+      </div>
+      <div class="note" id="ioLinkNote" style="padding-left:0"></div>
+
+      <div class="grp-h" style="margin-top:16px">☁ Nube del grupo (Netlify)</div>
+      <p style="font-size:12px;color:var(--txt2);margin:4px 0 8px">Guardá tu personaje en la base compartida (1 por persona, identificado por el nombre). Cualquiera del grupo puede traerlo. El PIN es opcional: si lo ponés, solo vos podés pisar tu slot.</p>
+      <div class="row2">
+        <div><label>Tu nombre en la nube</label><input type="text" id="cloudPerson" placeholder="V, Johnny, Lucy..."></div>
+        <div><label>PIN (opcional)</label><input type="text" id="cloudPin" inputmode="numeric" placeholder="ej: 1234"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn primary" id="cloudSaveBtn">☁⇧ Guardar en la nube</button>
+        <button class="btn" id="cloudLoadBtn">☁⇩ Traer un personaje</button>
+        <button class="btn" id="cloudRefreshBtn">↻ Ver lista del grupo</button>
+      </div>
+      <div class="note" id="cloudStatus" style="padding-left:0"></div>
+      <div id="cloudList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GROUP MODAL -->
+<div class="modal-bg" id="groupModal">
+  <div class="modal">
+    <h2 style="justify-content:space-between"><span><span class="dot"></span>Vista de grupo</span>
+      <span class="btn tiny" id="groupClose" style="cursor:pointer">✕</span></h2>
+    <div class="body" id="groupBody"></div>
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div id="printArea"></div>
+<script>
+const CATALOG={"implants":{"Sistema Operativo":[{"name":"NETWATCH NETDRIVER MK 1 (TRICLOPS)","carga":26,"carga6":39,"tiers":[{"tier":1,"effect":"5 RAM, 4 SLOTS |+20 informática para rastreo de hacks","price":12000},{"tier":2,"effect":"7 RAM, 5 SLOTS |+20 defensa para ser rastreado si se está conectado a otro dispositivo","price":24000},{"tier":3,"effect":"9 RAM, 6 SLOTS |-50% RAM para hackear electrónicos y vehículos","price":48000},{"tier":4,"effect":"11 RAM, 7 SLOTS |-1 PA de Quickhacks si se está conectado a otro dispositivo","price":96000},{"tier":5,"effect":"13 RAM, 8 SLOTS |+20% daño y duración de Quickhacks ejecutados a través de dispositivos","price":192000},{"tier":6,"effect":"15 RAM, 10 SLOTS | Conexión a 3 dispositivos en simultáneo","price":null}],"tags":["netrunner"],"slot":"Sistema Operativo"},{"name":"TETRATRONIC RIPPLER MK 5 (OMNISCIENCE)","carga":16,"carga6":24,"tiers":[{"tier":1,"effect":"5 RAM, 4 SLOTS | Mitad de coste de PA para el segundo Quickhack lanzado en el mismo turno contra un solo objetivo","price":13500},{"tier":2,"effect":"7 RAM, 5 SLOTS |+20% duración de Quickhacks de control contra enemigos afectados por Quickhacks de combate","price":27000},{"tier":3,"effect":"9 RAM, 6 SLOTS |+20% daño de Quickhacks de combate contra enemigos afectados por Quickhacks de control","price":54000},{"tier":4,"effect":"11 RAM, 7 SLOTS | Mitad de coste de RAM para el segundo Quickhack lanzado en el mismo turno contra un solo objetivo","price":108000},{"tier":5,"effect":"13 RAM, 8 SLOTS | Reiniciar sistema y Glitch afectan a todos los enemigos en un radio de 8m alrededor del hacker","price":216000},{"tier":6,"effect":"13 RAM, 8 SLOTS | Todos los Quickhacks afectan a todos los objetivos designados en 10m de radio","price":null}],"tags":["netrunner"],"slot":"Sistema Operativo"},{"name":"ARASAKA MK 5 (YOGEN-SHA)","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"5 RAM, 4 SLOTS |+20 defensa para ser rastreado al usar Quickhacks de subterfugio","price":16000},{"tier":2,"effect":"6 RAM, 5 SLOTS |-50% de PA de subida para Quickhacks de subterfugio","price":32000},{"tier":3,"effect":"7 RAM, 6 SLOTS |-50% de PA para Quickhacks de subterfugio","price":64000},{"tier":4,"effect":"8 RAM, 7 SLOTS |-2 RAM cost para Quickhacks de subterfugio","price":128000},{"tier":5,"effect":"9 RAM, 8 SLOTS | Resetea el rastreo al usar un Quickhack de subterfugio (10 turnos de enfriamiento)","price":256000},{"tier":6,"effect":"13 RAM, 8 SLOTS | Ping III activo en todo momento, los enemigos son afectados por Rompehielos III antes de cualquier hack","price":null}],"tags":["netrunner"],"slot":"Sistema Operativo"},{"name":"MILITECH PARALINE MK 4 (ASPID)","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"5 RAM, 4 SLOTS |+20 Precisión con Armas inteligentes contra enemigos afectados por Quickhacks","price":17000},{"tier":2,"effect":"6 RAM, 5 SLOTS | Carga de Quickhacks instantánea al conectarse con Monowire","price":34000},{"tier":3,"effect":"7 RAM, 6 SLOTS |+20% daño con Quickhacks de combate","price":68000},{"tier":4,"effect":"8 RAM, 7 SLOTS |+50% Defensiva vs enemigos afectados por un Quickhack","price":136000},{"tier":5,"effect":"9 RAM, 8 SLOTS |-50% RD enemiga contra Armas inteligentes mientras se encuentre afectado por un Quickhack","price":272000},{"tier":6,"effect":"13 RAM, 8 SLOTS | Cada 3 impactos con Smart Guns o 2 con Monowire se carga un hack de combate automáticamente al objetivo","price":null}],"tags":["berserk","netrunner","tirador"],"slot":"Sistema Operativo"},{"name":"RAVEN MICROCYBER MK 3 (DA BOMB)","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"5 RAM, 4 SLOTS |50% de probabilidades de afectar a todos los emigos en un radio de 5m cuando se carga un Quickhack","price":11000},{"tier":2,"effect":"6 RAM, 5 SLOTS |+5m de radio de dispersión","price":22000},{"tier":3,"effect":"7 RAM, 6 SLOTS |50% de probabilidades de afectar a todos los emigos en un radio de 5m cuando se carga un Quickhack","price":44000},{"tier":4,"effect":"8 RAM, 7 SLOTS |+5m de radio de dispersión","price":88000},{"tier":5,"effect":"9 RAM, 8 SLOTS | La carga es simultanea en vez de esperar la carga del Quickhack inicial","price":176000},{"tier":6,"effect":"13 RAM, 8 SLOTS | Aumenta el daño o la duración de Quickhacks en 10% (máximo 100) por cada objetivo","price":null}],"tags":["netrunner"],"slot":"Sistema Operativo"},{"name":"BIOTECH MK 4 (SAMURAI)","carga":16,"carga6":24,"tiers":[{"tier":1,"effect":"5 RAM, 4 SLOTS |+20% duración de Quickhacks de combate","price":15000},{"tier":2,"effect":"6 RAM, 5 SLOTS |+20% daño por tiempo de Quickhacks de combate","price":30000},{"tier":3,"effect":"7 RAM, 6 SLOTS |+20% daño de Monowire contra enemigos afectados por Quickhacks de combate","price":60000},{"tier":4,"effect":"8 RAM, 7 SLOTS | Golpear con Monowire recupera 1RAM","price":120000},{"tier":5,"effect":"9 RAM, 8 SLOTS | Golpear con Monowire resetea los efectos de Quickhacks de combate","price":240000},{"tier":6,"effect":"13 RAM, 8 SLOTS |+15 crítico y +1 letalidad con Monowire contra enemigos afectados por Quickhacks de combate","price":null}],"tags":["netrunner","tirador","soporte"],"slot":"Sistema Operativo"},{"name":"QIANT WARP DANCER SANDEVISTAN (LAST DANCE)","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"+4 PA, D 3T, CD 6T, +10 Reflejos","price":18000},{"tier":2,"effect":"+15 Reflejos","price":36000},{"tier":3,"effect":"+20 Evasión","price":72000},{"tier":4,"effect":"+15 Reflejos","price":144000},{"tier":5,"effect":"Anula el daño Termal, Químico y Electrico al activarse","price":288000},{"tier":6,"effect":"Reset","price":null}],"tags":["sigilo"],"slot":"Sistema Operativo"},{"name":"MILITECH FALCON SANDEVISTAN (JAMMER)","carga":39,"carga6":58,"tiers":[{"tier":1,"effect":"+4 PA, D 3T, CD 6T, +10 Evasión","price":20000},{"tier":2,"effect":"+10 Evasión","price":40000},{"tier":3,"effect":"+10 Evasión","price":80000},{"tier":4,"effect":"+20 Reflejos","price":160000},{"tier":5,"effect":"Remueve el tracking de Armas Inteligentes","price":320000},{"tier":6,"effect":"Cuando no está en uso, +20 Reflejos contra armas inteligentes","price":null}],"tags":["sigilo","tirador"],"slot":"Sistema Operativo"},{"name":"ZETATECH SANDEVISTAN (MIRROR)","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"+6 PA, D 2T, CD 8T, +15 Evasión","price":19000},{"tier":2,"effect":"+20 Evasión","price":38000},{"tier":3,"effect":"+20 Reflejos","price":76000},{"tier":4,"effect":"+30 Reflejos","price":152000},{"tier":5,"effect":"Remueve los hacks cargados al activarse","price":304000},{"tier":6,"effect":"BOOMERANG III mientras está activo","price":null}],"tags":["sigilo","netrunner","tirador"],"slot":"Sistema Operativo"},{"name":"DYNALAR SANDEVISTAN (REAPER)","carga":18,"carga6":27,"tiers":[{"tier":1,"effect":"+6 PA, D 2T, CD 8T, +20 precisión","price":21000},{"tier":2,"effect":"+15 Evasión","price":42000},{"tier":3,"effect":"+15 Reflejos","price":84000},{"tier":4,"effect":"+5 crítico en combate","price":168000},{"tier":5,"effect":"+5 crítico en combate","price":336000},{"tier":6,"effect":"Letalidad mínima 4 mientras esté activo","price":null}],"tags":["sigilo","tirador"],"slot":"Sistema Operativo"},{"name":"MILITECH APOGEE SANDEVISTAN (OMEGA)","carga":44,"carga6":66,"tiers":[{"tier":1,"effect":"+10 PA, D 1T, CD 10T, +30 precisión","price":29000},{"tier":2,"effect":"+50 Evasión","price":58000},{"tier":3,"effect":"+50 Reflejos","price":116000},{"tier":4,"effect":"+15 crítico en combate","price":232000},{"tier":5,"effect":"+1 letalidad de crítico","price":464000},{"tier":6,"effect":"Doble tirada mientras esté activo","price":null}],"tags":["sigilo","tirador"],"slot":"Sistema Operativo"},{"name":"ZETATECH BERSERK (GOLIATH)","carga":16,"carga6":24,"tiers":[{"tier":1,"effect":"D 3T, CD 6T, +5 Potencia, +15 Fuerza","price":17500},{"tier":2,"effect":"+30 Fortaleza","price":35000},{"tier":3,"effect":"-1PA ataques CaC y desarmado","price":70000},{"tier":4,"effect":"-50% daño recibido","price":140000},{"tier":5,"effect":"Vitalidad no puede bajar del 20%","price":280000},{"tier":6,"effect":"Inmune a críticos y pifias mientras esté activo","price":null}],"tags":["berserk","tirador"],"slot":"Sistema Operativo"},{"name":"MILITECH BERSERK (SANDISERK)","carga":35,"carga6":52,"tiers":[{"tier":1,"effect":"D 3T, CD 6T, +10 Potencia, +30 Fuerza","price":19000},{"tier":2,"effect":"+50 Fortaleza","price":38000},{"tier":3,"effect":"-1PA ataques CaC y desarmado","price":76000},{"tier":4,"effect":"+100% Velocidad de movimiento","price":152000},{"tier":5,"effect":"+100 Resistencia a Hacks","price":304000},{"tier":6,"effect":"+4 PA y +30 Reflejos mientras esté activo","price":null}],"tags":["berserk","sigilo","netrunner","tirador"],"slot":"Sistema Operativo"},{"name":"MOORE TECH BERSERK (SECOND BREATH)","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"D 3T, CD 6T, +5 Potencia, +15 Fuerza","price":16000},{"tier":2,"effect":"+30 Fortaleza","price":32000},{"tier":3,"effect":"-1PA ataques CaC y desarmado","price":64000},{"tier":4,"effect":"Regenera el triple de la velocidad de curación por turno","price":128000},{"tier":5,"effect":"Remueve los efectos de daño por tiempo y el sangrado","price":256000},{"tier":6,"effect":"Recupera el 100% de la vitalidad al activarlo","price":null}],"tags":["berserk","tirador","soporte"],"slot":"Sistema Operativo"},{"name":"BIODYNE BERSERK (ZOMBIE)","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"D 2T, CD 8T, +20 Potencia, +60 Fuerza","price":22000},{"tier":2,"effect":"+70 Fortaleza","price":44000},{"tier":3,"effect":"-1PA ataques CaC y desarmado","price":88000},{"tier":4,"effect":"-80% daño recibido","price":176000},{"tier":5,"effect":"+20 crítico en combate CaC","price":352000},{"tier":6,"effect":"El usuario no puede morir mientras el Berserk esté activado","price":null}],"tags":["berserk","tirador"],"slot":"Sistema Operativo"},{"name":"CHROME COMPRESSOR","carga":0,"carga6":null,"tiers":[{"tier":5,"effect":"+100","price":1000000},{"tier":6,"effect":"Inmune a efectos de carga de implantes","price":null}],"tags":[],"slot":"Sistema Operativo"}],"Corteza Frontal":[{"name":"BIOCONDUCTOR","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"+1 crítico con Quickhacks. -1 RAM","price":12000},{"tier":2,"effect":"+2 crítico con Quickhacks. -1 RAM","price":24000},{"tier":3,"effect":"+3 crítico con Quickhacks. -1 RAM","price":48000},{"tier":4,"effect":"+4 crítico con Quickhacks. -1 RAM","price":96000},{"tier":5,"effect":"+1 letalidad con Quickhacks. -1 RAM","price":192000},{"tier":6,"effect":"Letalidad mínima 4","price":null}],"tags":["netrunner","tirador"],"slot":"Corteza Frontal"},{"name":"CAMILLO RAM MANAGER","carga":10,"carga6":15,"tiers":[{"tier":4,"effect":"Recupera 2 de RAM cuando baja del 20%. +1 RAM","price":21120},{"tier":5,"effect":"Recupera 4 de RAM cuando baja del 20%. +1 RAM","price":42240},{"tier":6,"effect":"Recupera toda la RAM (CD 20T)","price":null}],"tags":["netrunner","soporte"],"slot":"Corteza Frontal"},{"name":"EX-DISK","carga":10,"carga6":15,"tiers":[{"tier":3,"effect":"-1 PA Upload Quickhacks. +1 RAM","price":9900},{"tier":4,"effect":"-1 PA Upload Quickhacks. +1 RAM","price":19800},{"tier":5,"effect":"-1 PA Upload Quickhacks. +1 RAM","price":39600},{"tier":6,"effect":"Upload instantáneo","price":null}],"tags":["netrunner"],"slot":"Corteza Frontal"},{"name":"KERENZIKOV BOOST SYSTEM","carga":8,"carga6":12,"tiers":[{"tier":3,"effect":"+10 Reflejos al usar Kerenzikov","price":7000},{"tier":4,"effect":"+1 PA al usar Kerenzikov","price":14000},{"tier":5,"effect":"+1 turno de duración al usar Kerenzikov","price":28000},{"tier":6,"effect":"Duplica los efectos del Kerenzikov (pierde los bonificadores anteriores)","price":null}],"tags":["sigilo","netrunner"],"slot":"Corteza Frontal"},{"name":"MECHATRONIC CORE","carga":5,"carga6":7,"tiers":[{"tier":1,"effect":"+5% daño contra robots, torretas, mechas y vehículos. +1 RAM","price":3500},{"tier":2,"effect":"+10% daño contra robots, torretas, mechas y vehículos.","price":7000},{"tier":3,"effect":"+10% daño contra robots, torretas, mechas y vehículos. +1 RAM","price":14000},{"tier":4,"effect":"+10% crítico contra robots, torretas, mechas y vehículos.","price":28000},{"tier":5,"effect":"+1 letalidad contra robots, torretas, mechas y vehículos. +1 RAM","price":56000},{"tier":6,"effect":"Crítico automático contra robots, torretas, mechas y vehículos","price":null}],"tags":["netrunner","tirador"],"slot":"Corteza Frontal"},{"name":"MEMORY BOOST","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"+2 RAM","price":8000},{"tier":2,"effect":"+2 RAM","price":16000},{"tier":3,"effect":"+2 RAM","price":32000},{"tier":4,"effect":"+2 RAM","price":64000},{"tier":5,"effect":"+2 RAM","price":128000},{"tier":6,"effect":"+5 RAM","price":null}],"tags":["netrunner"],"slot":"Corteza Frontal"},{"name":"NEWTON MODULE","carga":14,"carga6":21,"tiers":[{"tier":2,"effect":"Reduce el enfriamiento de todos los implantes en 20%","price":25000},{"tier":3,"effect":"Reduce el enfriamiento de todos los implantes en 30%","price":50000},{"tier":4,"effect":"Reduce el enfriamiento de todos los implantes en 40%","price":100000},{"tier":5,"effect":"Reduce el enfriamiento de todos los implantes en 50%","price":200000},{"tier":6,"effect":"Reset (CD 10T)","price":null}],"tags":["netrunner"],"slot":"Corteza Frontal"},{"name":"RAM UPGRADE","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Regenera 1 RAM por turno.","price":18000},{"tier":2,"effect":"+2 RAM","price":36000},{"tier":3,"effect":"Regenera 1 RAM por turno.","price":72000},{"tier":4,"effect":"+2 RAM","price":144000},{"tier":5,"effect":"Regenera 1 RAM por turno.","price":288000},{"tier":6,"effect":"-2 Coste de RAM de Quickhacks (min. 1)","price":null}],"tags":["berserk","netrunner"],"slot":"Corteza Frontal"},{"name":"SELF-ICE","carga":5,"carga6":7,"tiers":[{"tier":3,"effect":"+10 Defensa vs Hacks.","price":22000},{"tier":4,"effect":"+10 Defensa vs Hacks.","price":44000},{"tier":5,"effect":"+10 Defensa vs Hacks, niega un hack cada 10 turnos.","price":88000},{"tier":6,"effect":"Inmune a una rama de hacks","price":null}],"tags":["netrunner"],"slot":"Corteza Frontal"}],"Ojos":[{"name":"KIROSHI MK.2","carga":5,"carga6":7,"tiers":[{"tier":1,"effect":"Zoom x 10. +5 Percepción","price":4500},{"tier":2,"effect":"+10 Investigación","price":9000},{"tier":3,"effect":"+5 Percepción","price":18000},{"tier":4,"effect":"+10 Investigación","price":36000},{"tier":5,"effect":"+5 Percepción","price":72000},{"tier":6,"effect":"Éxito automático en Percepción e Investigación (min. Valor de cada uno 60)","price":null}],"tags":["tirador"],"slot":"Ojos"},{"name":"KIROSHI AUGURIO","carga":10,"carga6":15,"tiers":[{"tier":1,"effect":"Zoom x 10. +5 Percepción","price":9000},{"tier":2,"effect":"Permite retirar un fallo en un ataque cada 6 turnos","price":18000},{"tier":3,"effect":"Permite retirar un fallo en un ataque cada 6 turnos","price":36000},{"tier":4,"effect":"Permite retirar una pifia en ataque cada 10 turnos","price":72000},{"tier":5,"effect":"Permite cancelar un crítico recibido cada 10 turnos","price":144000},{"tier":6,"effect":"Reduce el CD de todos los efectos a la mitad","price":null}],"tags":["tirador"],"slot":"Ojos"},{"name":"KIROSHI ACECHADOR","carga":18,"carga6":27,"tiers":[{"tier":1,"effect":"Zoom x 10. -5 penalizador al apuntar","price":17000},{"tier":2,"effect":"-10 penalizador al apuntar","price":34000},{"tier":3,"effect":"-10 penalizador al apuntar","price":68000},{"tier":4,"effect":"+10 Crítico al apuntar","price":136000},{"tier":5,"effect":"+1 Letalidad al apuntar","price":272000},{"tier":6,"effect":"Letalidad mínima 7 al apuntar","price":null}],"tags":["tirador"],"slot":"Ojos"},{"name":"KIROSHI ORÁCULO","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"Zoom x 10. Permite usar Ping I sin gasto de RAM cada 10 min","price":12000},{"tier":2,"effect":"+10 Rastreo de hacks","price":24000},{"tier":3,"effect":"Permite usar Ping II sin gasto de RAM cada 10 min","price":48000},{"tier":4,"effect":"+10 Rastreo de hacks","price":96000},{"tier":5,"effect":"Permite usar Ping III sin gasto de RAM cada 10 min","price":192000},{"tier":6,"effect":"+10 crítico, +2 Letalidad, -30 Resistencia contra hacks contra enemigos afectados por PING","price":null}],"tags":["netrunner","tirador"],"slot":"Ojos"},{"name":"KIROSHI SENTINELA","carga":15,"carga6":22,"tiers":[{"tier":1,"effect":"Zoom x 10. +5 Puntería con armas SMART","price":12000},{"tier":2,"effect":"+1 turno de lock-on","price":24000},{"tier":3,"effect":"+5 Puntería con armas SMART","price":48000},{"tier":4,"effect":"+1 turno de lock-on","price":96000},{"tier":5,"effect":"-1 PA de lock-on","price":192000},{"tier":6,"effect":"Lock-on automático","price":null}],"tags":["netrunner","tirador"],"slot":"Ojos"},{"name":"KIROSHI CLARIVIDENTE","carga":24,"carga6":36,"tiers":[{"tier":1,"effect":"Zoom x 10. Permite ver la trayectoria de los disparos","price":23000},{"tier":2,"effect":"+10 Evasión","price":46000},{"tier":3,"effect":"+10 Percepción","price":92000},{"tier":4,"effect":"+10 Reflejos","price":184000},{"tier":5,"effect":"Permite usar 1/2 Reflejos para esquivar disparos (Reflejos al 100% usando Kerenzikov o Sandevistan)","price":368000},{"tier":6,"effect":"Reflejos al 100% para esquivar disparos","price":null}],"tags":["sigilo","tirador"],"slot":"Ojos"}],"Sistema Nervioso":[{"name":"CONVERTIDOR DE ADRENALINA","carga":6,"carga6":9,"tiers":[{"tier":1,"effect":"+2 PA en el primer turno de combate","price":9000},{"tier":2,"effect":"+20 Reflejos en el primer turno de combate","price":18000},{"tier":3,"effect":"+2 PA en el primer turno de combate","price":36000},{"tier":4,"effect":"+20 Reflejos en el primer turno de combate","price":72000},{"tier":5,"effect":"+2 PA","price":144000},{"tier":6,"effect":"Los efectos persisten hasta el segundo turno de combate","price":null}],"tags":["berserk","sigilo"],"slot":"Sistema Nervioso"},{"name":"KERENZIKOV","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"+2 PA, D 1T, CD 3T, +10 Reflejos","price":9000},{"tier":2,"effect":"+5 Reflejos","price":18000},{"tier":3,"effect":"+10 Evasión","price":36000},{"tier":4,"effect":"+1 PA","price":72000},{"tier":5,"effect":"+5 crítico","price":144000},{"tier":6,"effect":"Duplica los efectos anteriores","price":null}],"tags":["sigilo","tirador"],"slot":"Sistema Nervioso"},{"name":"NEO-FIBRA","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"+5 Evasión","price":7000},{"tier":2,"effect":"+5 RD","price":14000},{"tier":3,"effect":"+5 Evasión","price":28000},{"tier":4,"effect":"+5 RD","price":56000},{"tier":5,"effect":"+10 Evasión","price":112000},{"tier":6,"effect":"Inmune a ataques con tiradas de 70+","price":null}],"tags":["berserk","sigilo"],"slot":"Sistema Nervioso"},{"name":"SINTONIZADOR DE REFLEJOS","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"+2 PA, D 1T, CD 3T, +10 Reflejos (se activa cuando la Vitalidad baja del 50%)","price":6000},{"tier":2,"effect":"+10 Evasión","price":12000},{"tier":3,"effect":"+10 Reflejos","price":24000},{"tier":4,"effect":"+10 Evasión","price":48000},{"tier":5,"effect":"+10 Reflejos","price":96000},{"tier":6,"effect":"Activación controlada","price":null}],"tags":["berserk","sigilo","netrunner"],"slot":"Sistema Nervioso"},{"name":"ACELERADOR SINAPTICO","carga":5,"carga6":7,"tiers":[{"tier":1,"effect":"+2 PA, D 1T, CD 10T (se activa al ser detectado por el enemigo)","price":8000},{"tier":2,"effect":"-10 penalizador por apuntar","price":16000},{"tier":3,"effect":"+2 PA","price":32000},{"tier":4,"effect":"-10 penalizador por apuntar","price":64000},{"tier":5,"effect":"+1 letalidad","price":128000},{"tier":6,"effect":"Los efectos persisten un turno mas","price":null}],"tags":["sigilo","tirador"],"slot":"Sistema Nervioso"},{"name":"SOPORTE DE CORTEZA VISUAL","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"+5 crítico cada 10m del objetivo (máx. 20)","price":15000},{"tier":2,"effect":"-5 penalizador por apuntar","price":30000},{"tier":3,"effect":"-5 penalizador por apuntar","price":60000},{"tier":4,"effect":"-10 penalizador por apuntar","price":120000},{"tier":5,"effect":"+1 letalidad a 20m o mas del objetivo","price":240000},{"tier":6,"effect":"Anula los requerimientos de rango para los efectos","price":null}],"tags":["netrunner","tirador"],"slot":"Sistema Nervioso"}],"Sistema Circulatorio":[{"name":"REFUERZO DE ADRENALINA","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"+10 RD cuando se tiene 50% o menos de vitalidad. CD 10T","price":15000},{"tier":2,"effect":"+1 PA cuando se tiene 50% o menos de vitalidad. CD 10T","price":30000},{"tier":3,"effect":"CD 8T","price":60000},{"tier":4,"effect":"+1 PA cuando se tiene 50% o menos de vitalidad. CD 8T","price":120000},{"tier":5,"effect":"+10RD cuando se tiene 50% o menos de vitalidad. CD 8T","price":240000},{"tier":6,"effect":"Activación  controlada","price":null}],"tags":["berserk","netrunner"],"slot":"Sistema Circulatorio"},{"name":"BIOMONITOR","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"Cura 2d10 cuando se tiene 50% o menos de vitalidad. CD 12T","price":18000},{"tier":2,"effect":"Cura 2d10 cuando se tiene 50% o menos de vitalidad. CD 10T","price":36000},{"tier":3,"effect":"Cura 3d10 cuando se tiene 50% o menos de vitalidad. CD 10T","price":72000},{"tier":4,"effect":"Cura 3d10 cuando se tiene 50% o menos de vitalidad. CD 8T","price":144000},{"tier":5,"effect":"Cura 4d10 cuando se tiene 50% o menos de vitalidad. CD 8T","price":288000},{"tier":6,"effect":"Cura 100% de la Vitalidad","price":null}],"tags":["berserk","soporte"],"slot":"Sistema Circulatorio"},{"name":"CIRCUITO DE FEEDBACK","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"+1 PA al utilizar ataques cargados con armas TECH. CD 10T","price":18000},{"tier":2,"effect":"+2 daño base con armas TECH","price":36000},{"tier":3,"effect":"CD 8T","price":72000},{"tier":4,"effect":"+5 daño base con armas TECH","price":144000},{"tier":5,"effect":"+2 PA al utilizar ataques cargados con armas TECH. CD 6T","price":288000},{"tier":6,"effect":"Crítico automático con armas TECH","price":null}],"tags":["tirador"],"slot":"Sistema Circulatorio"},{"name":"THREATEVAC","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"+1 PA cuando se tiene 25% o menos de vitalidad. CD 14T","price":14000},{"tier":2,"effect":"+1 PA cuando se tiene 25% o menos de vitalidad. CD 12T","price":28000},{"tier":3,"effect":"+1 PA cuando se tiene 25% o menos de vitalidad. CD 10T","price":56000},{"tier":4,"effect":"+1 PA cuando se tiene 50% o menos de vitalidad. CD 8T","price":112000},{"tier":5,"effect":"+1 PA cuando se tiene 50% o menos de vitalidad. CD 6T","price":224000},{"tier":6,"effect":"Efecto constante al tener 50% o menos de vitalidad","price":null}],"tags":["berserk","soporte"],"slot":"Sistema Circulatorio"},{"name":"MICROROTORES","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"-1 PA para ataques CaC","price":25000},{"tier":2,"effect":"+1 Potencia","price":50000},{"tier":3,"effect":"+1 PA","price":100000},{"tier":4,"effect":"+1 Potencia","price":200000},{"tier":5,"effect":"-1 PA para ataques CaC","price":400000},{"tier":6,"effect":"+15 crítico con ataques CaC","price":null}],"tags":["berserk","tirador"],"slot":"Sistema Circulatorio"},{"name":"SEGUNDO CORAZÓN","carga":30,"carga6":45,"tiers":[{"tier":5,"effect":"Cura el 100% de la Vitalidad cuando esta cae a 0 o menos.","price":2000000},{"tier":6,"effect":"Doble uso","price":null}],"tags":["berserk","soporte"],"slot":"Sistema Circulatorio"},{"name":"MAMBA NEGRA","carga":16,"carga6":24,"tiers":[{"tier":1,"effect":"Agrega 1d6 de daño químico a los ataques desarmados","price":8000},{"tier":2,"effect":"Convierte en salud un 50% del daño químico recibido","price":16000},{"tier":3,"effect":"Agrega 1d6 de daño químico a los ataques desarmados","price":32000},{"tier":4,"effect":"Convierte en salud un 100% del daño químico recibido","price":64000},{"tier":5,"effect":"Agrega 1d6 de daño químico a los ataques desarmados","price":128000},{"tier":6,"effect":"Al efectuar un ataque desarmado, Fortaleza +30 o muerte instantánea","price":null}],"tags":["berserk"],"slot":"Sistema Circulatorio"},{"name":"BOMBA DE SANGRE","carga":15,"carga6":22,"tiers":[{"tier":1,"effect":"Cura 10+1d10 de Vitalidad. CD 12 T","price":15000},{"tier":2,"effect":"Cura 10+2d10 de Vitalidad. CD 12 T","price":30000},{"tier":3,"effect":"Cura 20+2d10 de Vitalidad. CD 10 T","price":60000},{"tier":4,"effect":"Cura 20+3d10 de Vitalidad. CD 10 T","price":120000},{"tier":5,"effect":"Cura 30+3d10 de Vitalidad. CD 8 T","price":240000},{"tier":6,"effect":"Cura 50+5d10 de Vitalidad y anula estados alterados. CD 6 T","price":null}],"tags":["berserk","soporte"],"slot":"Sistema Circulatorio"}],"Sist. Tegumentario":[{"name":"CAPARAZÓN","carga":18,"carga6":27,"tiers":[{"tier":1,"effect":"+10 RD Normal por la espalda","price":12000},{"tier":2,"effect":"+10 RD Normal por la espalda","price":24000},{"tier":3,"effect":"+10 RD Normal por la espalda","price":48000},{"tier":4,"effect":"+10 RD Normal por la espalda","price":96000},{"tier":5,"effect":"+10 RD Normal por la espalda","price":192000},{"tier":6,"effect":"Inmune a críticos por la espalda","price":null}],"tags":["berserk","tirador"],"slot":"Sist. Tegumentario"},{"name":"ADAPTADOR CELULAR","carga":30,"carga6":45,"tiers":[{"tier":1,"effect":"+10 Vitalidad máxima","price":18000},{"tier":2,"effect":"+3 Velocidad de curación","price":36000},{"tier":3,"effect":"+15 Fortaleza","price":72000},{"tier":4,"effect":"+10 Vitalidad máxima","price":144000},{"tier":5,"effect":"+3 Velocidad de curación","price":288000},{"tier":6,"effect":"+30 Vitalidad máxima","price":null}],"tags":["berserk","soporte"],"slot":"Sist. Tegumentario"},{"name":"QUITINA","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"+2 Velocidad de curación","price":15000},{"tier":2,"effect":"+2 Velocidad de curación","price":30000},{"tier":3,"effect":"+2 Velocidad de curación","price":60000},{"tier":4,"effect":"+2 Velocidad de curación","price":120000},{"tier":5,"effect":"+2 Velocidad de curación","price":240000},{"tier":6,"effect":"Velocidad de curación constante (remueve los efectos anteriores)","price":null}],"tags":["soporte"],"slot":"Sist. Tegumentario"},{"name":"CONTRACARA","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"+10 RD cuando se tiene 25% o menos de vitalidad. CD 14T","price":10000},{"tier":2,"effect":"+10 RD cuando se tiene 25% o menos de vitalidad. CD 12T","price":20000},{"tier":3,"effect":"+10 RD cuando se tiene 25% o menos de vitalidad. CD 10T","price":40000},{"tier":4,"effect":"+10 RD cuando se tiene 50% o menos de vitalidad. CD 8T","price":80000},{"tier":5,"effect":"+10 RD cuando se tiene 50% o menos de vitalidad. CD 6T","price":160000},{"tier":6,"effect":"Activación  controlada","price":null}],"tags":["berserk","netrunner"],"slot":"Sist. Tegumentario"},{"name":"DEFENZIKOV","carga":15,"carga6":22,"tiers":[{"tier":1,"effect":"+10 RD al finalizar el efecto de Kerenzikov. D 1T, CD 3T","price":10000},{"tier":2,"effect":"+10 RD al finalizar el efecto de Kerenzikov. D 1T, CD 3T","price":20000},{"tier":3,"effect":"+10 RD al finalizar el efecto de Kerenzikov. D 1T, CD 3T","price":40000},{"tier":4,"effect":"+10 RD al finalizar el efecto de Kerenzikov. D 1T, CD 3T","price":80000},{"tier":5,"effect":"+10 RD al finalizar el efecto de Kerenzikov. D 2T, CD 3T","price":160000},{"tier":6,"effect":"Inmune a críticos en la duración de Kerenzikov","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Sist. Tegumentario"},{"name":"CAMUFLAJE ÓPTICO","carga":20,"carga6":30,"tiers":[{"tier":1,"effect":"-20% Percepción enemiga","price":22000},{"tier":2,"effect":"-10% Percepción enemiga","price":44000},{"tier":3,"effect":"-20% Percepción enemiga","price":88000},{"tier":4,"effect":"-10% Percepción enemiga","price":176000},{"tier":5,"effect":"-20% Percepción enemiga","price":352000},{"tier":6,"effect":"-100% Percepción enemiga (D 3T) (se desactiva al realizar acciones complejas)","price":null}],"tags":["sigilo"],"slot":"Sist. Tegumentario"},{"name":"EDITOR DE DOLOR","carga":15,"carga6":22,"tiers":[{"tier":1,"effect":"+5 Vitalidad máxima","price":12000},{"tier":2,"effect":"+10 Fortaleza","price":24000},{"tier":3,"effect":"+5 Vitalidad máxima","price":48000},{"tier":4,"effect":"+10 Fortaleza","price":96000},{"tier":5,"effect":"+5 Vitalidad máxima","price":192000},{"tier":6,"effect":"+20 Vitalidad máxima, +20 Fortaleza","price":null}],"tags":["berserk","soporte"],"slot":"Sist. Tegumentario"},{"name":"PROXISHIELD","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"+10 RD Normal vs CaC","price":14000},{"tier":2,"effect":"+5 RD Normal vs CaC","price":28000},{"tier":3,"effect":"+10 RD Normal vs CaC","price":56000},{"tier":4,"effect":"+5 RD Normal vs CaC","price":112000},{"tier":5,"effect":"+10 RD Normal vs CaC","price":224000},{"tier":6,"effect":"Inmune a críticos vs CaC","price":null}],"tags":["berserk","tirador"],"slot":"Sist. Tegumentario"},{"name":"RANGEGUARD","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"+10 RD Normal vs proyectiles","price":14000},{"tier":2,"effect":"+5 RD Normal vs proyectiles","price":28000},{"tier":3,"effect":"+10 RD Normal vs proyectiles","price":56000},{"tier":4,"effect":"+5 RD Normal vs proyectiles","price":112000},{"tier":5,"effect":"+10 RD Normal vs proyectiles","price":224000},{"tier":6,"effect":"Inmune a críticos vs protectiles","price":null}],"tags":["berserk","tirador"],"slot":"Sist. Tegumentario"},{"name":"ARMADURA SUBDERMAL","carga":15,"carga6":22,"tiers":[{"tier":1,"effect":"+5 RD Normal","price":16000},{"tier":2,"effect":"+5 RD Normal","price":32000},{"tier":3,"effect":"+5 RD Normal","price":64000},{"tier":4,"effect":"+5 RD Normal","price":128000},{"tier":5,"effect":"+5 RD Normal","price":256000},{"tier":6,"effect":"+25 RD Normal","price":null}],"tags":["berserk"],"slot":"Sist. Tegumentario"},{"name":"FENIX","carga":18,"carga6":27,"tiers":[{"tier":1,"effect":"+10 RD Termal","price":18000},{"tier":2,"effect":"+10 RD Termal","price":36000},{"tier":3,"effect":"+10 RD Termal","price":72000},{"tier":4,"effect":"+10 RD Termal","price":144000},{"tier":5,"effect":"+10 RD Termal","price":288000},{"tier":6,"effect":"Inmune al daño Termal","price":null}],"tags":["berserk"],"slot":"Sist. Tegumentario"}],"Esqueleto":[{"name":"ARTICULACIONES BIÓNICAS","carga":8,"carga6":14,"tiers":[{"tier":1,"effect":"+5 Fortaleza","price":14000},{"tier":2,"effect":"+5 RD Normal","price":28000},{"tier":3,"effect":"+2 Potencia","price":56000},{"tier":4,"effect":"+5 Fortaleza","price":112000},{"tier":5,"effect":"+5 RD Normal","price":224000},{"tier":6,"effect":"Duplica los valores","price":null}],"tags":["berserk"],"slot":"Esqueleto"},{"name":"HUESOS DE TITANIO","carga":6,"carga6":12,"tiers":[{"tier":1,"effect":"+5 Fortaleza","price":10000},{"tier":2,"effect":"+5 Vitalidad máxima","price":20000},{"tier":3,"effect":"+5 Fortaleza","price":40000},{"tier":4,"effect":"+5 Vitalidad máxima","price":80000},{"tier":5,"effect":"75% resistencia a fracturas","price":160000},{"tier":6,"effect":"Duplica los valores. 100% resistencia a fracturas","price":null}],"tags":["berserk","soporte"],"slot":"Esqueleto"},{"name":"ESQUELETO EPIMÓRFICO","carga":30,"carga6":45,"tiers":[{"tier":1,"effect":"+5 Vitalidad máxima","price":8000},{"tier":2,"effect":"+5 Vitalidad máxima","price":16000},{"tier":3,"effect":"+5 Vitalidad máxima","price":32000},{"tier":4,"effect":"+5 Vitalidad máxima","price":64000},{"tier":5,"effect":"+10 Vitalidad máxima","price":128000},{"tier":6,"effect":"+30 Vitalidad máxima","price":null}],"tags":["berserk","soporte"],"slot":"Esqueleto"},{"name":"REFUERZO UNIVERSAL","carga":25,"carga6":null,"tiers":[{"tier":1,"effect":"+5 RD bajo la influencia de drogas o medicamentos","price":14000},{"tier":2,"effect":"+1 PA bajo la influencia de drogas o medicamentos","price":28000},{"tier":3,"effect":"+5 RD bajo la influencia de drogas o medicamentos","price":56000},{"tier":4,"effect":"+1 PA bajo la influencia de drogas o medicamentos","price":112000},{"tier":5,"effect":"+5 RD bajo la influencia de drogas o medicamentos","price":224000},{"tier":6,"effect":"Duplica los valores","price":null}],"tags":["berserk","soporte"],"slot":"Esqueleto"},{"name":"ESCARABAJO","carga":14,"carga6":37,"tiers":[{"tier":1,"effect":"+10 RD -1PA","price":10000},{"tier":2,"effect":"+10 Fortaleza","price":20000},{"tier":3,"effect":"+10 RD -1PA","price":40000},{"tier":4,"effect":"+10 Fortaleza","price":80000},{"tier":5,"effect":"+10 RD -1PA","price":160000},{"tier":6,"effect":"Quita la reducción de PA y duplica los valores","price":null}],"tags":["berserk"],"slot":"Esqueleto"},{"name":"ARTICULACIONES DE RESORTE","carga":16,"carga6":24,"tiers":[{"tier":1,"effect":"+3 Iniciativa","price":16000},{"tier":2,"effect":"+2 potencia","price":32000},{"tier":3,"effect":"+10 Atletísmo","price":64000},{"tier":4,"effect":"+2 potencia","price":128000},{"tier":5,"effect":"-1 PA para acciones físicas","price":256000},{"tier":6,"effect":"+5 Iniciativa, +3 Potencia, +20 Atletismo","price":null}],"tags":["berserk"],"slot":"Esqueleto"},{"name":"RECUPERADOR DE RAM","carga":14,"carga6":21,"tiers":[{"tier":1,"effect":"Recupera 1 de RAM por cada 10 de daño recibido","price":14000},{"tier":2,"effect":"+2 RAM","price":28000},{"tier":3,"effect":"Recupera 1 de RAM por cada 10 de daño recibido","price":56000},{"tier":4,"effect":"+2 RAM","price":112000},{"tier":5,"effect":"Recupera 1 de RAM por cada 10 de daño recibido","price":224000},{"tier":6,"effect":"Recupera el 100% de la RAM por críticos recibidos","price":null}],"tags":["berserk","netrunner","tirador","soporte"],"slot":"Esqueleto"},{"name":"PARA BELLUM","carga":25,"carga6":37,"tiers":[{"tier":1,"effect":"+10 Fortaleza","price":18000},{"tier":2,"effect":"+10 RD Normal","price":36000},{"tier":3,"effect":"+15 Fortaleza","price":72000},{"tier":4,"effect":"+10 RD Normal","price":144000},{"tier":5,"effect":"+15 Fortaleza","price":288000},{"tier":6,"effect":"Reducción de daño por Fortaleza a la mitad","price":null}],"tags":["berserk"],"slot":"Esqueleto"},{"name":"DENSIDAD MEDULAR","carga":16,"carga6":24,"tiers":[{"tier":1,"effect":"+3 Potencia +1 PA para ataques cuerpo a cuerpo","price":11000},{"tier":2,"effect":"+1 Impacto","price":22000},{"tier":3,"effect":"-10 RD","price":44000},{"tier":4,"effect":"+1 Impacto","price":88000},{"tier":5,"effect":"+2 Potencia","price":176000},{"tier":6,"effect":"Duplica los valores","price":null}],"tags":["berserk"],"slot":"Esqueleto"}],"Manos":[{"name":"ENLACE INTELIGENTE","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Conecta a la interfaz de armas SMART","price":4500},{"tier":2,"effect":"+5 Puntería con armas SMART","price":9000},{"tier":3,"effect":"+5 Puntería con armas SMART","price":18000},{"tier":4,"effect":"+10 Crítico con armas SMART","price":36000},{"tier":5,"effect":"+1 Letalidad con armas SMART","price":72000},{"tier":6,"effect":"Críticos individuales por disparo de armas SMART","price":null}],"tags":["netrunner","tirador"],"slot":"Manos"},{"name":"COPROCESADOR BALÍSTICO","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"+5 Puntería","price":4500},{"tier":2,"effect":"+5 Puntería","price":9000},{"tier":3,"effect":"+5 Puntería","price":18000},{"tier":4,"effect":"+5 Crítico","price":36000},{"tier":5,"effect":"+1 Letalidad","price":72000},{"tier":6,"effect":"Duplica los valores","price":null}],"tags":["tirador"],"slot":"Manos"},{"name":"AMORTIGUADOR","carga":4,"carga6":6,"tiers":[{"tier":1,"effect":"-5 Penalizador de disparo automático","price":4500},{"tier":2,"effect":"+5 Requerimiento de fuerza de armas","price":9000},{"tier":3,"effect":"-5 Penalizador de disparo automático","price":18000},{"tier":4,"effect":"+5 Requerimiento de fuerza de armas","price":36000},{"tier":5,"effect":"-10 Penalizador de disparo automático","price":72000},{"tier":6,"effect":"Sin penalizador por disparo automático, +20 Requerimientos de fuerza","price":null}],"tags":["berserk","tirador"],"slot":"Manos"},{"name":"MICRO GENERADOR","carga":10,"carga6":15,"tiers":[{"tier":1,"effect":"-1 PA Carga de armas TECH","price":4500},{"tier":2,"effect":"+5 daño cargado con armas TECH","price":9000},{"tier":3,"effect":"-1 PA Carga de armas TECH","price":18000},{"tier":4,"effect":"+5 crítico con armas TECH","price":36000},{"tier":5,"effect":"+1 Letalidad con armas TECH","price":72000},{"tier":6,"effect":"Convierte Vitalidad en daño con armas TECH (máximo 25%)","price":null}],"tags":["berserk","tirador"],"slot":"Manos"},{"name":"MULTI-TOOL","carga":4,"carga6":6,"tiers":[{"tier":1,"effect":"+10 Pericia (Máx. 1 especialidad)","price":4500},{"tier":2,"effect":"+10 Pericia (Máx. 1 especialidad)","price":9000},{"tier":3,"effect":"+10 Pericia (Máx. 2 especialidades)","price":18000},{"tier":4,"effect":"Sin pifias en Pericia","price":36000},{"tier":5,"effect":"+15 crítico en Pericia","price":72000},{"tier":6,"effect":"Crítico automático en especialidades de pericia","price":null}],"tags":["tirador"],"slot":"Manos"}],"Brazos":[{"name":"BRAZOS GORILA - ARASAKA","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"5 PA, +10 FUE, +1 Potencia, Impacto 1","price":15000},{"tier":2,"effect":"+5 FUE, +1 Potencia","price":30000},{"tier":3,"effect":"+1 Potencia, +1D6 Daño de impacto, Impacto 1","price":60000},{"tier":4,"effect":"+5 FUE, +1 Potencia","price":120000},{"tier":5,"effect":"+1 Potencia, -1PA","price":240000},{"tier":6,"effect":"+5 Potencia, Impacto 3","price":null}],"tags":["berserk"],"slot":"Brazos"},{"name":"BRAZOS GORILA HAUSSTOCK-W - MOORE TECH","carga":8,"carga6":null,"tiers":[{"tier":1,"effect":"5 PA, +10 FUE, +1D6 Daño de impacto, Impacto 1","price":10000},{"tier":2,"effect":"+5 FUE","price":20000},{"tier":3,"effect":"+5 FUE, +1D6 Daño de impacto, Impacto 1","price":40000},{"tier":4,"effect":"+5 FUE","price":80000},{"tier":5,"effect":"+5 FUE, +1D6 Daño de impacto, Impacto 1","price":160000},{"tier":6,"effect":"+15 FUE, +2D6 Daño de impacto, Impacto 2","price":null}],"tags":["berserk","tirador"],"slot":"Brazos"},{"name":"BRAZOS GORILA KRIEGER - STEIN","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"5 PA, +20 FUE, +2D6 Daño de impacto, Impacto 2","price":17000},{"tier":2,"effect":"+10 FUE","price":34000},{"tier":3,"effect":"-10 Fortaleza","price":68000},{"tier":4,"effect":"+10 FUE, Impacto 2","price":136000},{"tier":5,"effect":"-10 Fortaleza","price":272000},{"tier":6,"effect":"-30 Fortaleza, +10 Potencia","price":null}],"tags":["berserk"],"slot":"Brazos"},{"name":"BRAZOS GORILA KOMBAT- ROSTOVIK","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"6 PA, +10 FUE, +1D6 Daño de impacto, +1D6 Daño de eléctrico, Impacto 1","price":12000},{"tier":2,"effect":"+5 FUE, +1D6 Daño de eléctrico, Impacto 1","price":24000},{"tier":3,"effect":"+5 FUE, +1D6 Daño de impacto, Impacto 1","price":48000},{"tier":4,"effect":"+5 FUE, +1D6 Daño de eléctrico, Impacto 1","price":96000},{"tier":5,"effect":"+1D6 Daño de impacto, Impacto 1","price":192000},{"tier":6,"effect":"+2d6 de daño, convierte la mitad del daño en eléctrico","price":null}],"tags":["berserk"],"slot":"Brazos"},{"name":"HOJAS MANTIS ARASAKA","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 4 PA, 2D8 daño cortante, +5 crítico","price":15000},{"tier":2,"effect":"-15 RD","price":30000},{"tier":3,"effect":"+1D8 Daño cortante","price":60000},{"tier":4,"effect":"-15 RD","price":120000},{"tier":5,"effect":"-1PA","price":240000},{"tier":6,"effect":"+1d8 daño cortante, -15 RD, +1 Letalidad","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"HOJAS MANTIS ARASAKA MONOHOSHIZAO","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 5 PA, 2D8 daño cortante, +5 crítico","price":17000},{"tier":2,"effect":"-10 RD","price":34000},{"tier":3,"effect":"+1D8 Daño cortante","price":68000},{"tier":4,"effect":"-10 RD","price":136000},{"tier":5,"effect":"-10 Reflejos del objetivo","price":272000},{"tier":6,"effect":"+1d8 daño cortante, -15 RD, +1 Letalidad","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"HOJAS MANTIS ARASAKA YAMATO TAKERU","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 4 PA, 2D8 daño cortante, +5 crítico","price":17000},{"tier":2,"effect":"+10 Fortaleza y RD","price":34000},{"tier":3,"effect":"+1D8 Daño cortante","price":68000},{"tier":4,"effect":"-10 RD","price":136000},{"tier":5,"effect":"+10 Fortaleza y RD","price":272000},{"tier":6,"effect":"+10 Fortaleza y RD, -20 RD, +1d8 daño cortante","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"HOJAS MANTIS ARASAKA IKASUCHI","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 5 PA, 1d8 daño cortante, 1d8 eléctrico","price":17000},{"tier":2,"effect":"-10 RD","price":34000},{"tier":3,"effect":"+1D8 Daño cortante, +1d8 eléctrico","price":68000},{"tier":4,"effect":"-10 RD","price":136000},{"tier":5,"effect":"-1PA para ataques consecutivos","price":272000},{"tier":6,"effect":"+1d8 daño cortante, +1d8 eléctrico, -20RD, Ignora RD eléctrica","price":null}],"tags":["berserk","sigilo"],"slot":"Brazos"},{"name":"HOJAS MANTIS BALLISTICH - ROSTOVIK","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 4 PA, 2D8 daño cortante, +5 crítico","price":12000},{"tier":2,"effect":"+10m rango","price":24000},{"tier":3,"effect":"+1D8 Daño cortante","price":48000},{"tier":4,"effect":"-15 RD","price":96000},{"tier":5,"effect":"+10m rango","price":192000},{"tier":6,"effect":"Daño base del disparo 30, -15 RD, +1d8 daño cortante","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"MONOFILAMENTO ARASAKA","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 5 PA, 1D8 daño cortante, Rango 2m","price":14000},{"tier":2,"effect":"-5 RD, Impacto 2","price":28000},{"tier":3,"effect":"+1D8 daño cortante, +2m rango","price":56000},{"tier":4,"effect":"-5 RD, Impacto 2","price":112000},{"tier":5,"effect":"-1PA","price":224000},{"tier":6,"effect":"+1d8 daño cortante,  -10RD, +1m Rango","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"MONOFILAMENTO ARASAKA KASESHINI","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 5 PA, 1D8 daño cortante, Rango 3m","price":16000},{"tier":2,"effect":"-5 RD, Impacto 1","price":32000},{"tier":3,"effect":"+1D8 daño cortante, +2m rango","price":64000},{"tier":4,"effect":"-5 RD, Impacto 1","price":128000},{"tier":5,"effect":"-1PA","price":256000},{"tier":6,"effect":"Daño base 20, +1d8 daño cortante, -5 RD","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"MONOFILAMENTO ARASAKA SHINOBI","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 4 PA, 1D8 daño cortante, Rango 2m, +5 crítico","price":17000},{"tier":2,"effect":"-10 RD","price":34000},{"tier":3,"effect":"+1D8 daño cortante, +1m rango","price":68000},{"tier":4,"effect":"-10 RD","price":136000},{"tier":5,"effect":"-1 Letalidad","price":272000},{"tier":6,"effect":"+1d8 daño cortante, -10 RD, +1 Letalidad","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Brazos"},{"name":"MONOFILAMENTO ARASAKA MURAMASA","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 5 PA, 1D6 daño impacto, Rango 2m (Hacks TIER 1)","price":16000},{"tier":2,"effect":"Impacto 1","price":32000},{"tier":3,"effect":"+1D6 daño impacto, +1m rango (Hacks TIER 2)","price":64000},{"tier":4,"effect":"Impacto 1","price":128000},{"tier":5,"effect":"(Hacks TIER 3)","price":256000},{"tier":6,"effect":"+50% daño de hacks cargados","price":null}],"tags":["berserk","sigilo","netrunner","tirador"],"slot":"Brazos"},{"name":"MONOFILAMENTO ARASAKA INFILTRATOR","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 5 PA, 1D6 daño impacto, Rango 2m, -2 UPLOAD","price":17000},{"tier":2,"effect":"Impacto 1","price":34000},{"tier":3,"effect":"+1D6 daño impacto, -2 UPLOAD","price":68000},{"tier":4,"effect":"+1m rango","price":136000},{"tier":5,"effect":"-2 UPLOAD","price":272000},{"tier":6,"effect":"Upload instantáneo, -20 penalizador por ataque apuntado, +2m rango","price":null}],"tags":["berserk","sigilo","netrunner","tirador"],"slot":"Brazos"},{"name":"SISTEMA DE ARMAS ROSTOVIK KALASHNIKOV","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 4X1 PA","price":8000},{"tier":2,"effect":"+50% Capacidad","price":16000},{"tier":3,"effect":"+50% Rango máx.","price":32000},{"tier":4,"effect":"-10RD","price":64000},{"tier":5,"effect":"+5 Crítico","price":128000},{"tier":6,"effect":"18+2d8 daño base, + 20 Capacidad, -20 RD, +5 crítico, PA 3x1","price":null}],"tags":["berserk","tirador"],"slot":"Brazos"},{"name":"SISTEMA DE ARMAS ROSTOVIK DEGTYAREV","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 4X1 PA","price":8000},{"tier":2,"effect":"+50% Capacidad","price":16000},{"tier":3,"effect":"+50% Rango máx.","price":32000},{"tier":4,"effect":"-10RD","price":64000},{"tier":5,"effect":"+10 Crítico","price":128000},{"tier":6,"effect":"20+2d10 daño base, + 50 Capacidad, -15 RD, +5 crítico","price":null}],"tags":["berserk","tirador"],"slot":"Brazos"},{"name":"SISTEMA DE ARMAS ROSTOVIK VINTOREZ","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 6 PA","price":9500},{"tier":2,"effect":"+50% Rango máx.","price":19000},{"tier":3,"effect":"+50% Rango máx.","price":38000},{"tier":4,"effect":"+5 Crítico","price":76000},{"tier":5,"effect":"+1 Letalidad","price":152000},{"tier":6,"effect":"20+2d10 daño base, + 10 Capacidad, -20 RD, +10 crítico, 5 PA","price":null}],"tags":["tirador"],"slot":"Brazos"},{"name":"SISTEMA DE ARMAS ROSTOVIK DRAGUNOV","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque 8 PA","price":11000},{"tier":2,"effect":"+50% Rango máx.","price":22000},{"tier":3,"effect":"-10 RD","price":44000},{"tier":4,"effect":"+5 Crítico","price":88000},{"tier":5,"effect":"+1 Letalidad","price":176000},{"tier":6,"effect":"30+3d8 daño base, -15 RD, +5 crítico, +1 Letalidad","price":null}],"tags":["berserk","tirador"],"slot":"Brazos"},{"name":"SISTEMA DE ARMAS STEIN FEUERWEHR","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"Ataque de 3X1 PA (Sistema de autotarget integrado)","price":20000},{"tier":2,"effect":"+50% Capacidad","price":40000},{"tier":3,"effect":"+50% Rango máx.","price":80000},{"tier":4,"effect":"+5 Crítico","price":160000},{"tier":5,"effect":"+5 Crítico","price":320000},{"tier":6,"effect":"10+2d6 daño base, + 30 Capacidad, -10 RD, Máxima letalidad 7","price":null}],"tags":["tirador"],"slot":"Brazos"},{"name":"PORTER","carga":8,"carga6":null,"tiers":[{"tier":1,"effect":"1 Espacio pequeño (Inhalador, cargador pequeño, etc)","price":18000},{"tier":2,"effect":"1 Espacio mediano (1 cargador de rifle, cuchillo, 2 cargadores pequeños, etc)","price":36000},{"tier":3,"effect":"1 Espacio grande (1 Pistola custom, 2 cargadores de rifle, 3 cargadores pequeños, etc)","price":72000},{"tier":4,"effect":"No detectable por detectores de metales","price":144000},{"tier":5,"effect":"No detectable por escaners visuales","price":288000},{"tier":6,"effect":"Indetectable","price":null}],"tags":["sigilo","tirador"],"slot":"Brazos"}],"Piernas":[{"name":"TOBILLOS FORTIFICADOS","carga":6,"carga6":9,"tiers":[{"tier":1,"effect":"7 PA, +2 Potencia, +d8 Daño de Impacto, Impacto 2","price":15000},{"tier":2,"effect":"+1 Potencia","price":30000},{"tier":3,"effect":"+1 Potencia, +1D8 Daño de impacto, Impacto 1","price":60000},{"tier":4,"effect":"+1 Potencia","price":120000},{"tier":5,"effect":"-1PA Patadas","price":240000},{"tier":6,"effect":"+10 Potencia, +1D8 Daño de impacto, Impacto 1, +10 crítico, +1 Letalidad","price":null}],"tags":["berserk","tirador"],"slot":"Piernas"},{"name":"TENDONES DE JENKINS","carga":6,"carga6":9,"tiers":[{"tier":1,"effect":"+3 PA para correr","price":7000},{"tier":2,"effect":"+10 Atletismo para correr","price":14000},{"tier":3,"effect":"+1 PA para correr","price":28000},{"tier":4,"effect":"+10 Atletismo para correr","price":56000},{"tier":5,"effect":"+1 PA para correr","price":112000},{"tier":6,"effect":"+30 Atletismo para toda acción, +3 PA para correr","price":null}],"tags":["sigilo"],"slot":"Piernas"},{"name":"LIGAMENTOS DE LEEROY","carga":6,"carga6":9,"tiers":[{"tier":1,"effect":"+5 PA para correr en el primer turno de combate","price":7000},{"tier":2,"effect":"+3 Iniciativa","price":14000},{"tier":3,"effect":"+5 PA para correr en el primer turno de combate","price":28000},{"tier":4,"effect":"+3 Iniciativa","price":56000},{"tier":5,"effect":"+1 turno de duración","price":112000},{"tier":6,"effect":"+10 Potencia, +10 crítico en ataques de carga","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Piernas"},{"name":"GARRAS DE LINCE","carga":5,"carga6":7,"tiers":[{"tier":1,"effect":"+10 Sigilo (sonido)","price":9000},{"tier":2,"effect":"-1 Penalizador al movimiento por Sigilo","price":18000},{"tier":3,"effect":"+10 Sigilo (sonido)","price":36000},{"tier":4,"effect":"-1 Penalizador al movimiento por Sigilo","price":72000},{"tier":5,"effect":"+10 Sigilo (sonido)","price":144000},{"tier":6,"effect":"+30 Atletismo para toda acción, +3 PA para correr","price":null}],"tags":["sigilo"],"slot":"Piernas"},{"name":"TENDONES REFORZADOS","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"Permite realizar un salto aéreo, CD 10T","price":17000},{"tier":2,"effect":"-25% daño de caídas","price":34000},{"tier":3,"effect":"CD 8T","price":68000},{"tier":4,"effect":"-25% daño de caídas","price":136000},{"tier":5,"effect":"Permite realizar un segundo salto aéreo, CD 6T","price":272000},{"tier":6,"effect":"CD 2T, Duplica la distancia de salto","price":null}],"tags":["sigilo"],"slot":"Piernas"},{"name":"ARASAKA KUNAI","carga":12,"carga6":18,"tiers":[{"tier":1,"effect":"Ataque de 7 PA, 2D8 daño cortante, +5 crítico","price":15000},{"tier":2,"effect":"-15 RD","price":30000},{"tier":3,"effect":"+1D8 Daño cortante","price":60000},{"tier":4,"effect":"-15 RD","price":120000},{"tier":5,"effect":"-1PA","price":240000},{"tier":6,"effect":"+1D8 Daño cortante, +5 Crítico, -10 RD, +1 Letalidad","price":null}],"tags":["berserk","sigilo","tirador"],"slot":"Piernas"},{"name":"PORTER","carga":8,"carga6":12,"tiers":[{"tier":1,"effect":"3 Espacio pequeño (Inhalador, cargador pequeño, etc)","price":22000},{"tier":2,"effect":"2 Espacio mediano (1 cargador de rifle, cuchillo, 2 cargadores pequeños, etc)","price":44000},{"tier":3,"effect":"1 Espacio grande (1 Pistola custom, 2 cargadores de rifle, 3 cargadores pequeños, etc)","price":88000},{"tier":4,"effect":"No detectable por detectores de metales","price":176000},{"tier":5,"effect":"No detectable por escaners visuales","price":352000},{"tier":6,"effect":"Indetectable","price":null}],"tags":["sigilo","tirador"],"slot":"Piernas"}]},"weapons":[{"cat":"REVOLVERES","name":"Metel","tipo":"NORMAL","modo":"SEMI","calibre":".42","rango":30,"precision":-15,"dano":"10+3d6","efecto":"-2PA,-10RD","pa":4,"cap":8,"marca":"Techtronika","tags":["tirador"]},{"cat":"REVOLVERES","name":"DR-5 Nova","tipo":"NORMAL","modo":"SEMI","calibre":".42","rango":40,"precision":0,"dano":"12+3d6","efecto":"-2PA,-10RD","pa":4,"cap":6,"marca":"Darra Polytechnic","tags":["tirador"]},{"cat":"REVOLVERES","name":"Overture","tipo":"NORMAL","modo":"SEMI","calibre":".42","rango":70,"precision":10,"dano":"16+3d6","efecto":"-2PA,-10RD","pa":4,"cap":6,"marca":"Malorian","tags":["tirador"]},{"cat":"REVOLVERES","name":"DR-12 Quasar","tipo":"TECH","modo":"SEM/AUT","calibre":"9 ST","rango":40,"precision":"10/-20","dano":"9+2d6","efecto":"-1PA,-15RD","pa":"4-A3","cap":16,"marca":"Darra Polytechnic","tags":["tirador"]},{"cat":"REVOLVERES","name":"RT-46 Burya","tipo":"TECH","modo":"SEMI/HIPER","calibre":"12 ST","rango":80,"precision":"0/-20","dano":"18+3d6/30+d6","efecto":"-2PA,-15RD/-4PA,-30RD","pa":"5/8","cap":4,"marca":"Techtronika","tags":["tirador"]},{"cat":"PISTOLAS","name":"Slaught-O-Matic","tipo":"NORMAL","modo":"AUTO","calibre":"9mm","rango":30,"precision":-30,"dano":"8+2d6","efecto":"-1PA","pa":"A3","cap":12,"marca":"Budget Arms","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"M10-AF Lexington","tipo":"NORMAL","modo":"SEM/AUT","calibre":"9mm","rango":50,"precision":"0/-30","dano":"8+2d6","efecto":"-1PA","pa":"4/A3","cap":20,"marca":"Militech","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"Liberty","tipo":"NORMAL","modo":"SEMI","calibre":"9mm","rango":70,"precision":10,"dano":"13+2d6","efecto":"-1PA,-10RD","pa":5,"cap":14,"marca":"Constitutional Arms","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"Unity","tipo":"NORMAL","modo":"SEMI","calibre":".45","rango":50,"precision":0,"dano":"9+2d8","efecto":"-2PA","pa":4,"cap":12,"marca":"Constitutional Arms","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"Tamayura","tipo":"NORMAL","modo":"SEMI","calibre":".45","rango":50,"precision":0,"dano":"12+2d8","efecto":"-2PA","pa":5,"cap":8,"marca":"Arasaka","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"Nue","tipo":"NORMAL","modo":"SEMI","calibre":".45","rango":60,"precision":5,"dano":"12+2d8","efecto":"-2PA","pa":5,"cap":10,"marca":"Tsunami","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"3516","tipo":"NORMAL","modo":"SEMI","calibre":"Custom","rango":80,"precision":15,"dano":"10+3d8","efecto":"-2PA,-20RD","pa":5,"cap":10,"marca":"Malorian Arms","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"Ticon","tipo":"TECH","modo":"SEMI/RAF","calibre":"9 ST","rango":40,"precision":"0/-10","dano":"6+2d6","efecto":"-1PA,-10RD","pa":"4-9x3","cap":21,"marca":"Militech","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"JKE-X2 Kenshin","tipo":"TECH","modo":"SEMI/RAF","calibre":"9 ST","rango":40,"precision":"10/0","dano":"6+2d6","efecto":"-1PA,-10RD","pa":"4-9x3","cap":20,"marca":"Arasaka","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"M-76e Omaha","tipo":"TECH","modo":"SEMI/RAF","calibre":"9 ST","rango":40,"precision":"5/-5","dano":"9+2d6","efecto":"-1PA,-10RD","pa":"4-9x3","cap":13,"marca":"Militech","tags":["tirador","sigilo"]},{"cat":"PISTOLAS","name":"A-22B Chao","tipo":"SMART","modo":"AUT/RAF","calibre":"Micro 9","rango":20,"precision":"-10/20","dano":"5+2d6","efecto":"-15RD","pa":"A4-5x3 (L2x1T)","cap":21,"marca":"Kang Tao","tags":["tirador","netrunner","sigilo"]},{"cat":"PISTOLAS","name":"HJKE-11 Yukimura","tipo":"SMART","modo":"AUT/RAF","calibre":"Micro 9","rango":20,"precision":"0/30","dano":"5+2d6","efecto":"-15RD","pa":"A4-5x2 (L2x2T)","cap":30,"marca":"Arasaka","tags":["tirador","netrunner","sigilo"]},{"cat":"SUB-METRALLADORAS","name":"Guillotine","tipo":"NORMAL","modo":"SEM/AUT","calibre":"9mm","rango":50,"precision":"-5/-30","dano":"10+2d6","efecto":"-1PA","pa":"5-A3","cap":20,"marca":"Budget Arms","tags":["tirador","berserk"]},{"cat":"SUB-METRALLADORAS","name":"DS1 Pulsar","tipo":"NORMAL","modo":"SEM/AUT","calibre":"9mm","rango":50,"precision":"0/-25","dano":"10+2d6","efecto":"-1PA","pa":"5-A3","cap":50,"marca":"Darra Polytechnic","tags":["tirador","berserk"]},{"cat":"SUB-METRALLADORAS","name":"M221 Saratoga","tipo":"NORMAL","modo":"SEM/AUT","calibre":"9mm","rango":70,"precision":"5/-20","dano":"10+2d6","efecto":"-1PA","pa":"4-A2","cap":25,"marca":"Militech","tags":["tirador","berserk"]},{"cat":"SUB-METRALLADORAS","name":"Shigure","tipo":"NORMAL","modo":"SEM/AUT","calibre":".45","rango":60,"precision":"5/-20","dano":"14+2d8","efecto":"-1PA","pa":"5-A2","cap":20,"marca":"Arasaka","tags":["tirador","berserk"]},{"cat":"SUB-METRALLADORAS","name":"Senkoh LX","tipo":"SMART","modo":"AUT/RAF","calibre":"Micro 9","rango":20,"precision":"-5/25","dano":"6+2d6","efecto":"-15RD","pa":"A4-8x3 (L2x2T)","cap":30,"marca":"Arasaka","tags":["tirador","berserk","netrunner","sigilo"]},{"cat":"SUB-METRALLADORAS","name":"G-58 Dian","tipo":"SMART","modo":"AUT/RAF","calibre":"Micro 9","rango":25,"precision":"0/30","dano":"8+2d6","efecto":"-15RD / T2 x 1T","pa":"A4-7x3 (L2x1T)","cap":45,"marca":"Kang Tao","tags":["tirador","berserk","netrunner","sigilo"]},{"cat":"SUB-METRALLADORAS","name":"TKI-20 Shingen","tipo":"SMART","modo":"AUT/RAF","calibre":"Micro 9","rango":35,"precision":"10/40","dano":"8+2d6","efecto":"-15RD / T3 x 2T","pa":"A4-8x3 (L2x2T)","cap":30,"marca":"Arasaka","tags":["tirador","berserk","netrunner","sigilo"]},{"cat":"RIFLES DE ASALTO","name":"DA8 Umbra","tipo":"NORMAL","modo":"SEM/AUT","calibre":"5.56mm","rango":150,"precision":"-5/-20","dano":"14+d8","efecto":"-1PA,-15RD","pa":"5-A4","cap":40,"marca":"Darra Polytechnic","tags":["tirador"]},{"cat":"RIFLES DE ASALTO","name":"D5 Copperhead","tipo":"NORMAL","modo":"SEM/AUT","calibre":"5.56mm","rango":150,"precision":"10/-10","dano":"15+d8","efecto":"-1PA,-15RD","pa":"5-A4","cap":30,"marca":"Nokota","tags":["tirador"]},{"cat":"RIFLES DE ASALTO","name":"Nowaki","tipo":"NORMAL","modo":"SEM/AUT","calibre":"6.5mm","rango":125,"precision":"5/-10","dano":"16+d10","efecto":"-1PA,-20RD","pa":"5-10x3","cap":24,"marca":"Arasaka","tags":["tirador"]},{"cat":"RIFLES DE ASALTO","name":"HJSH-18 Masamune","tipo":"NORMAL","modo":"SEM/AUT","calibre":"6.5mm","rango":125,"precision":"10/-10","dano":"18+d10","efecto":"-1PA,-20RD","pa":"5-10x3","cap":24,"marca":"Arasaka","tags":["tirador"]},{"cat":"RIFLES DE ASALTO","name":"M251s Ajax","tipo":"NORMAL","modo":"SEM/AUT","calibre":"7.62mm S","rango":100,"precision":"0/-20","dano":"15+2d8","efecto":"-2PA,-30RD","pa":"5-A4","cap":30,"marca":"Militech","tags":["tirador"]},{"cat":"RIFLES DE ASALTO","name":"D5 Sidewinder","tipo":"SMART","modo":"AUT/RAF","calibre":"Micro 5","rango":50,"precision":"0/30","dano":"10+d8","efecto":"-25RD","pa":"A4-8x3 (L2x2T)","cap":30,"marca":"Nokota","tags":["tirador","netrunner","sigilo"]},{"cat":"RIFLES DE PRECISIÓN","name":"Kyubi","tipo":"NORMAL","modo":"SEMI","calibre":"7.62mm S","rango":125,"precision":10,"dano":"17+2d8","efecto":"-2PA,-30RD","pa":5,"cap":20,"marca":"Tsunami","tags":["tirador","sigilo"]},{"cat":"RIFLES DE PRECISIÓN","name":"SOR-22","tipo":"NORMAL","modo":"SEMI","calibre":"7.62mm L","rango":200,"precision":10,"dano":"20+2d10","efecto":"-2PA,-40RD","pa":5,"cap":10,"marca":"Midnight Arms","tags":["tirador","sigilo"]},{"cat":"RIFLES DE PRECISIÓN","name":"Kolac","tipo":"NORMAL","modo":"SEMI","calibre":"12.7mm","rango":500,"precision":10,"dano":"25+3d10","efecto":"-5PA,-60RD","pa":6,"cap":6,"marca":"Rostović","tags":["tirador","sigilo"]},{"cat":"RIFLES DE PRECISIÓN","name":"M-179e Achilles","tipo":"TECH","modo":"SEMI/HIPER","calibre":"7 LT","rango":150,"precision":"10/-10","dano":"14+3d8/30+d8","efecto":"-2PA,-25RD/-4PA,-50RD","pa":"5/8","cap":9,"marca":"Techtronika","tags":["tirador","sigilo"]},{"cat":"R. DE FRANCOTIRADOR","name":"SPT32 Grad","tipo":"NORMAL","modo":"SEMI","calibre":"12.7mm","rango":700,"precision":20,"dano":"30+3d10","efecto":"-5PA,-70RD","pa":5,"cap":4,"marca":"Techtronika","tags":["tirador","sigilo"]},{"cat":"R. DE FRANCOTIRADOR","name":"Nekomata","tipo":"TECH","modo":"SEMI/HIPER","calibre":"9 LT","rango":250,"precision":"20/-10","dano":"20+3d10/40+d10","efecto":"-3PA,-30RD/-6PA,-60RD","pa":"5/8","cap":4,"marca":"Tsunami","tags":["tirador","sigilo"]},{"cat":"R. DE FRANCOTIRADOR","name":"Ashura","tipo":"SMART","modo":"SEMI","calibre":"Smart dart","rango":300,"precision":"-10/50","dano":"20+2d10","efecto":"-2PA,-40RD","pa":"5 (L3x3T)","cap":1,"marca":"Tsunami","tags":["tirador","netrunner","sigilo"]},{"cat":"ESCOPETAS","name":"DB-2 Testera","tipo":"NORMAL","modo":"DOBLE","calibre":"Cal. 8","rango":10,"precision":10,"dano":"15+4d8","efecto":"-4PA","pa":5,"cap":2,"marca":"Rostović","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"DB-4 Igla","tipo":"NORMAL","modo":"DOBLE","calibre":"Cal. 8","rango":20,"precision":20,"dano":"22+4d8","efecto":"-4PA","pa":5,"cap":2,"marca":"Rostović","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"Carnage","tipo":"NORMAL","modo":"PUMP","calibre":"Cal. 4","rango":30,"precision":10,"dano":"22+4d10","efecto":"-5PA","pa":6,"cap":4,"marca":"Budget Arms","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"M2038 Tactician","tipo":"NORMAL","modo":"PUMP","calibre":"Cal. 12","rango":50,"precision":10,"dano":"22+4d6","efecto":"-3PA","pa":5,"cap":8,"marca":"Constitutional Arms","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"Crusher","tipo":"NORMAL","modo":"AUTO","calibre":"Cal. 12","rango":30,"precision":0,"dano":"15+4d6","efecto":"-3PA","pa":5,"cap":12,"marca":"Militech","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"VST-37 Pozhar","tipo":"NORMAL","modo":"AUTO","calibre":"Cal. 12","rango":20,"precision":-10,"dano":"15+4d6","efecto":"-3PA","pa":5,"cap":12,"marca":"Techtronika","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"DB-2 Satara","tipo":"TECH","modo":"DOBLE/HIPER","calibre":"Custom","rango":20,"precision":"0/-20","dano":"14+3d8/30+d8","efecto":"-2PA,-20RD/-6PA,-40RD","pa":"5/8","cap":2,"marca":"Rostović","tags":["tirador","berserk"]},{"cat":"ESCOPETAS","name":"DB-4 Palica","tipo":"SMART","modo":"DOBLE","calibre":"Micro 12","rango":15,"precision":25,"dano":"10+4d6","efecto":"-2PA,-15RD","pa":"5 (L3x1T)","cap":2,"marca":"Rostović","tags":["tirador","berserk","netrunner","sigilo"]},{"cat":"ESCOPETAS","name":"L-69 Zhuo","tipo":"SMART","modo":"SEMI","calibre":"Micro 12","rango":25,"precision":30,"dano":"10+4d6","efecto":"-2PA,-15RD","pa":"5 (L2x3T)","cap":4,"marca":"Kang Tao","tags":["tirador","berserk","netrunner","sigilo"]},{"cat":"ARMAS PESADAS","name":"M2067 Defender","tipo":"NORMAL","modo":"AUTO","calibre":"5.56mm","rango":200,"precision":-30,"dano":"14+d8","efecto":"-1PA,-15RD","pa":"A3","cap":80,"marca":"Constitutional Arms","tags":["tirador","berserk"]},{"cat":"ARMAS PESADAS","name":"MA70 HB","tipo":"NORMAL","modo":"AUTO","calibre":"7.62mm E","rango":150,"precision":-30,"dano":"15+2d8","efecto":"-3PA,-40RD","pa":"A4","cap":60,"marca":"Midnight Arms","tags":["tirador","berserk"]},{"cat":"ARMAS PESADAS","name":"Mk. 31 HMG","tipo":"NORMAL","modo":"AUTO","calibre":"12.7mm E","rango":300,"precision":-30,"dano":"20+2d10","efecto":"-4PA,-50RD","pa":"A4","cap":200,"marca":"Militech","tags":["tirador","berserk"]}],"mejoras":[{"cat":"MIRA CORTA","effect":"+5 Precisión, +10 Rango de tiro","price":300,"marca":"Budget Arms","name":"Add-Vantage","tags":["tirador"]},{"cat":"MIRA CORTA","effect":"+10 Precisión, +5 Rango de tiro","price":500,"marca":"Kiroshi","name":"OS-1 GimletEye","tags":["tirador"]},{"cat":"MIRA CORTA","effect":"+10 Precisión, +10 Rango de tiro","price":800,"marca":"Tsunami","name":"Hyakume","tags":["tirador"]},{"cat":"MIRA CORTA","effect":"+10 Precisión, +15 Rango de tiro, -1 PA apuntado","price":1600,"marca":"Militech","name":"CQO Kanone MINI Mk.72","tags":["tirador"]},{"cat":"MIRA CORTA","effect":"+5 Precisión, +5 Rango de tiro, -10 Penalizador por fuego automático","price":1300,"marca":"Kang Tao","name":"Type 2067","tags":["berserk","tirador"]},{"cat":"MIRA CORTA","effect":"+10 Precisión, +10 Rango de tiro, -10 Penalizador al apuntar","price":3700,"marca":"SoftSys","name":"Handyman","tags":["tirador"]},{"cat":"MIRA CORTA","effect":"+5 Precisión, +5 Rango de tiro, +5 Crítico","price":4500,"marca":"Arasaka","name":"Kanetsugu","tags":["tirador"]},{"cat":"MIRA LARGA","effect":"+15 Precisión, x3 Rango de tiro","price":800,"marca":"?","name":"Kairo SA-1","tags":["tirador"]},{"cat":"MIRA LARGA","effect":"+15 Precisión, x3 Rango de tiro, -1 PA apuntado","price":2900,"marca":"Militech","name":"ClearVue Mk.8","tags":["tirador"]},{"cat":"MIRA LARGA","effect":"+20 Precisión, x4 Rango de tiro, -1 PA apuntado","price":3400,"marca":"Militech","name":"Mk.2x Grandstand","tags":["tirador"]},{"cat":"MIRA LARGA","effect":"+25 Precisión, x5 Rango de tiro, -1 PA apuntado","price":4200,"marca":"Nokota","name":"E255 Percipient","tags":["tirador"]},{"cat":"MIRA LARGA","effect":"+35 Precisión, x10 Rango de tiro, +2 PA apuntado, +1 Letalidad","price":5000,"marca":"Kang Tao","name":"Jue","tags":["tirador"]},{"cat":"MIRA LARGA","effect":"+15 Precisión, x3 Rango de tiro, -1 PA apuntado, +5 crítico","price":5700,"marca":"Arasaka","name":"SO-21 Saika","tags":["tirador"]},{"cat":"MIRA PRECISIÓN","effect":"+30 Precisión, x15 Rango de tiro, +3 PA apuntado, +2 Letalidad","price":12000,"marca":"Nokota","name":"E305 Prospecta","tags":["tirador"]},{"cat":"MIRA PRECISIÓN","effect":"+40 Precisión, x20 Rango de tiro, +4 PA apuntado, +2 Letalidad","price":14000,"marca":"Tsunami","name":"Gaki","tags":["tirador"]},{"cat":"MIRA PRECISIÓN","effect":"+30 Precisión, x30 Rango de tiro, +4 PA apuntado, +2 Letalidad","price":15000,"marca":"Militech","name":"HPO Kanone MAX Mk.77","tags":["tirador"]},{"cat":"SUPRESORES","effect":"Reducción de sonido 50%","price":500,"marca":"Militech","name":"CS-1 Taipan","tags":["sigilo","tirador"]},{"cat":"SUPRESORES","effect":"Reducción de sonido 75%","price":1500,"marca":"Militech","name":"XC-10 Strix","tags":["sigilo","tirador"]},{"cat":"SUPRESORES","effect":"+5 Crítico, Reducción de sonido 75%","price":7000,"marca":"Militech","name":"TSX Tocororo","tags":["sigilo","tirador"]},{"cat":"SUPRESORES","effect":"+5 Crítico, +1 Letalidad, Reducción de sonido 75%","price":8000,"marca":"Militech","name":"XC-10 Cetus","tags":["sigilo","tirador"]},{"cat":"ESTABILIZADOR PEQUEÑO","effect":"+5 Precisión, -5 Penalizador por fuego automático","price":2800,"marca":"Militech","name":"RC-7 Yokai","tags":["berserk","tirador"]},{"cat":"ESTABILIZADOR PEQUEÑO","effect":"-15 Penalizador por fuego automático","price":3000,"marca":"Militech","name":"RC-7 Kutrub","tags":["berserk","tirador"]},{"cat":"ESTABILIZADOR PEQUEÑO","effect":"+5 Precisión, -1 PA","price":5200,"marca":"Militech","name":"RC-7 Liger","tags":["tirador"]},{"cat":"ESTABILIZADOR PEQUEÑO","effect":"+5 Precisión, -1 PA, +5 Crítico","price":6000,"marca":"Militech","name":"RC-7 Dybbuk","tags":["tirador"]},{"cat":"ESTABILIZADOR PEQUEÑO","effect":"-15 Penalizador por fuego automático, -1 PA Auto, +5 Crítico Auto 2","price":6500,"marca":"Militech","name":"RC-7 Babaroga","tags":["berserk","tirador"]},{"cat":"ESTABILIZADOR GRANDE","effect":"+5 Precisión, -10 Penalizador por fuego automático","price":3000,"marca":"Militech","name":"RC-7 Zaar","tags":["berserk","tirador"]},{"cat":"ESTABILIZADOR GRANDE","effect":"-20 Penalizador por fuego automático","price":3500,"marca":"Militech","name":"RC-7 Ifrit","tags":["berserk","tirador"]},{"cat":"ESTABILIZADOR GRANDE","effect":"-15 Penalizador por fuego automático, -1 PA Auto","price":5800,"marca":"Militech","name":"RC-7 Aswang","tags":["berserk","tirador"]},{"cat":"ESTABILIZADOR GRANDE","effect":"+10 Precisión, -1 PA, +5 Crítico","price":7500,"marca":"Militech","name":"RC-7 Varkolak","tags":["tirador"]},{"cat":"ESTABILIZADOR GRANDE","effect":"-20 Penalizador por fuego automático, -1 PA Auto, +5 Crítico Auto 3","price":8500,"marca":"Militech","name":"RC-7 Strigoi","tags":["berserk","tirador"]}],"quickhacks":[{"tipo":"SUBTERFUGIO","name":"PING I","price":500,"upload":4,"ram":1,"pa":3,"dur":"10T","desc":"Revela los dispositivos conectados una red local","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"PING II","price":2500,"upload":5,"ram":2,"pa":3,"dur":"10T","desc":"Revela los dispositivos conectados una red local. +10 a Informática para hackear estos dispositivos","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"PING III","price":12500,"upload":6,"ram":3,"pa":3,"dur":"10T","desc":"Revela los dispositivos conectados una red local. +10 a Informática y permite hackear estos dispositivos a través de obstáculos físicos","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"SILENCIO I","price":500,"upload":1,"ram":1,"pa":3,"dur":"10T","desc":"Deshabilita las comunicaciones del objetivo","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"SILENCIO II","price":2500,"upload":2,"ram":2,"pa":3,"dur":"10T","desc":"Deshabilita las comunicaciones del objetivo. Genera un loop de respuesta por parte del objetivo mientras se encuentre con vida","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"BORRADO DE MEMORIA I","price":2000,"upload":1,"ram":4,"pa":3,"dur":"INSTAN.","desc":"Elimina los últimos 10 segundos de la memoria del objetivo","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"BORRADO DE MEMORIA II","price":10000,"upload":2,"ram":6,"pa":3,"dur":"INSTAN.","desc":"Elimina los últimos 20 segundos de la memoria del objetivo","tags":["netrunner"]},{"tipo":"SUBTERFUGIO","name":"BORRADO DE MEMORIA III","price":50000,"upload":3,"ram":8,"pa":3,"dur":"INSTAN.","desc":"Elimina los últimos 30 segundos de la memoria del objetivo","tags":["netrunner"]},{"tipo":"CONTROL","name":"CONTROL I","price":500,"upload":4,"ram":1,"pa":4,"dur":"∞","desc":"Permite tomar control de artefáctos electrónicos pequeños que no esten conectados a un sistema orgánico (Ej: cámaras)","tags":["netrunner"]},{"tipo":"CONTROL","name":"CONTROL II","price":2500,"upload":5,"ram":2,"pa":4,"dur":"∞","desc":"Permite tomar control de artefáctos electrónicos grandes que no esten conectados a un sistema orgánico (Ej: vehículos)","tags":["netrunner"]},{"tipo":"CONTROL","name":"REINICIAR SISTEMA I","price":4000,"upload":5,"ram":4,"pa":4,"dur":"2T (5T)","desc":"Reinicia las ópticas del objetivo (puede ser utilizado en cámaras)","tags":["netrunner"]},{"tipo":"CONTROL","name":"REINICIAR SISTEMA II","price":20000,"upload":6,"ram":5,"pa":4,"dur":"2T (5T)","desc":"Reinicia las ópticas, brazos o piernas del objetivo. Puede ser utilizado en dispositivos de vigilancia complejos (Ej: scanner biométrico)","tags":["netrunner"]},{"tipo":"CONTROL","name":"REINICIAR SISTEMA III","price":100000,"upload":7,"ram":6,"pa":4,"dur":"2T (5T)","desc":"Reinicia todos los sistemas no vitales del objetivo. Puede ser utilizado en dispositivos de vigilancia complejos (Ej: scanner de adn)","tags":["netrunner"]},{"tipo":"CONTROL","name":"GLITCH I","price":800,"upload":2,"ram":2,"pa":4,"dur":"3T","desc":"Causa fallos en el funcionamiento de armas y equipamientos electrónicos. Aumenta la pifia en 10","tags":["netrunner"]},{"tipo":"CONTROL","name":"GLITCH II","price":4000,"upload":3,"ram":3,"pa":4,"dur":"3T","desc":"Causa fallos en el funcionamiento de armas y equipamientos electrónicos. Aumenta la pifia en 20","tags":["netrunner"]},{"tipo":"CONTROL","name":"GLITCH III","price":20000,"upload":4,"ram":4,"pa":4,"dur":"3T","desc":"Causa fallos en el funcionamiento de armas y equipamientos electrónicos. Aumenta la pifia en 30","tags":["netrunner"]},{"tipo":"SOPORTE","name":"ROMPEHIELOS I","price":2000,"upload":1,"ram":1,"pa":3,"dur":"2T","desc":"-10 resistencia al siguiente hack","tags":["netrunner"]},{"tipo":"SOPORTE","name":"ROMPEHIELOS II","price":10000,"upload":2,"ram":2,"pa":3,"dur":"2T","desc":"-20 resistencia al siguiente hack","tags":["netrunner"]},{"tipo":"SOPORTE","name":"ROMPEHIELOS III","price":50000,"upload":3,"ram":3,"pa":3,"dur":"2T","desc":"-30 resistencia al siguiente hack","tags":["netrunner"]},{"tipo":"SOPORTE","name":"BOOST I","price":1500,"upload":3,"ram":2,"pa":3,"dur":"10T","desc":"Mejora el rendimiento de los implantes del objetivo (1 implante)","tags":["netrunner"]},{"tipo":"SOPORTE","name":"BOOST II","price":7500,"upload":4,"ram":3,"pa":3,"dur":"10T","desc":"Mejora el rendimiento de los implantes del objetivo (2 implantes)","tags":["netrunner"]},{"tipo":"SOPORTE","name":"BOOST III","price":37500,"upload":5,"ram":4,"pa":3,"dur":"10T","desc":"Mejora el rendimiento de los implantes del objetivo (3 implantes)","tags":["netrunner"]},{"tipo":"SOPORTE","name":"BOOMERANG I","price":2000,"upload":2,"ram":2,"pa":4,"dur":"2T","desc":"El objetivo es víctima de su próximo hack pero obtiene +10 resistencia contra el mismo","tags":["netrunner"]},{"tipo":"SOPORTE","name":"BOOMERANG II","price":10000,"upload":3,"ram":3,"pa":4,"dur":"2T","desc":"El objetivo es víctima de su próximo hack","tags":["netrunner"]},{"tipo":"SOPORTE","name":"BOOMERANG III","price":50000,"upload":4,"ram":4,"pa":4,"dur":"2T","desc":"El objetivo es víctima de su próximo hack y obtiene -20 resistencia contra el mismo","tags":["netrunner"]},{"tipo":"COMBATE","name":"CONTAGIO I","price":2500,"upload":6,"ram":4,"pa":5,"dur":"5T","desc":"1d6 de daño. Afecta a objetivos (máx. 3) a 5mts de distancia. ","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"CONTAGIO II","price":12500,"upload":7,"ram":5,"pa":5,"dur":"5T","desc":"1d6 de daño. Afecta a objetivos (máx. 5) a 10mts de distancia. ","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"CONTAGIO III","price":62500,"upload":8,"ram":6,"pa":5,"dur":"5T","desc":"2d6 de daño. Afecta a objetivos (máx. 5) a 10mts de distancia. ","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"CORTOCIRCUITO I","price":2000,"upload":2,"ram":3,"pa":4,"dur":"INSTAN.","desc":"10+1d10 daño por malfuncionamiento de implantes. (no-letal)","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"CORTOCIRCUITO II","price":10000,"upload":3,"ram":4,"pa":4,"dur":"INSTAN.","desc":"10+2d10 daño por malfuncionamiento de implantes. (no-letal)","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"CORTOCIRCUITO III","price":50000,"upload":4,"ram":5,"pa":4,"dur":"INSTAN.","desc":"15+3d10 daño por malfuncionamiento de implantes. (no-letal)","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"SOBRECARGA I","price":2000,"upload":2,"ram":3,"pa":4,"dur":"3T","desc":"5+1d10 daño por sobrecalentamiento de implantes.","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"SOBRECARGA II","price":10000,"upload":3,"ram":4,"pa":4,"dur":"3T","desc":"10+1d10 daño por sobrecalentamiento de implantes.","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"SOBRECARGA III","price":50000,"upload":4,"ram":5,"pa":4,"dur":"3T","desc":"10+2d10 daño por sobrecalentamiento de implantes.","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"QUEMADURA DE SINAPSIS I","price":3000,"upload":3,"ram":3,"pa":4,"dur":"INSTAN.","desc":"Causa daños dependiendo de la cantidad de RAM disponible. 10+(RAM máx.-RAM actual)x2","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"QUEMADURA DE SINAPSIS II","price":15000,"upload":4,"ram":4,"pa":4,"dur":"INSTAN.","desc":"Causa daños dependiendo de la cantidad de RAM disponible. 10+(RAM máx.-RAM actual)x3","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"QUEMADURA DE SINAPSIS III","price":75000,"upload":5,"ram":5,"pa":4,"dur":"INSTAN.","desc":"Causa daños dependiendo de la cantidad de RAM disponible. 10+(RAM máx.-RAM actual)x4","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"FANTASMA","price":null,"upload":3,"ram":5,"pa":3,"dur":"2T","desc":"Impide que el objetivo puede detectar al usuario hasta que el mismo realice una acción ofensiva","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"CYBERPSICOSIS","price":null,"upload":5,"ram":10,"pa":4,"dur":"5T","desc":"Afecta la mente del objetivo y lo vuelve berserker sin distinguir aliados de enemigos","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"IMPULSO","price":null,"upload":3,"ram":6,"pa":3,"dur":"3T","desc":"+2 PA, +5 Crítico, +10 Defensas","tags":["netrunner","tirador"]},{"tipo":"COMBATE","name":"NUKE","price":null,"upload":0,"ram":10,"pa":7,"dur":"INSTAN.","desc":"Inflije 1d10 por cada punto de RAM utilizado en el ataque","tags":["netrunner","tirador"]}],"consumibles":[{"name":"BOUNCE BACK I","price":50,"aplic":"Inhalación","dur":"3T (6T*)","desc":"Recupera 5 (10**) de Vitalidad (-1 sangrado***)","sec":null,"tags":["berserk","soporte"]},{"name":"BOUNCE BACK II","price":100,"aplic":"Inhalación","dur":"3T (6T*)","desc":"Recupera 10 (20**) de Vitalidad (-2 sangrado***)","sec":null,"tags":["berserk","soporte"]},{"name":"BOUNCE BACK III","price":200,"aplic":"Inhalación","dur":"3T (6T*)","desc":"Recupera 15 (30**) de Vitalidad (-3 sangrado***)","sec":null,"tags":["berserk","soporte"]},{"name":"MAX DOC I","price":100,"aplic":"Inyectable","dur":"-","desc":"Recupera 30% (60%**) de Vitalidad (-1 sangrado***)","sec":null,"tags":["berserk","soporte"]},{"name":"MAX DOC II","price":200,"aplic":"Inyectable","dur":"-","desc":"Recupera 50% (100%**) de Vitalidad  (-2 sangrado***)","sec":null,"tags":["berserk","soporte"]},{"name":"MAX DOC III","price":400,"aplic":"Inyectable","dur":"-","desc":"Recupera 80% (100%**) de Vitalidad  (-3 sangrado***)","sec":null,"tags":["berserk","soporte"]},{"name":"COAGULANTE I","price":50,"aplic":"Spray","dur":"-","desc":"Detiene 3 (6**) de sangrado (Recupera 10 de Vitalidad***)","sec":null,"tags":["berserk","soporte"]},{"name":"COAGULANTE II","price":100,"aplic":"Spray","dur":"-","desc":"Detiene 6 (12**) de sangrado (Recupera 15 de Vitalidad***)","sec":null,"tags":["berserk","soporte"]},{"name":"COAGULANTE III","price":200,"aplic":"Spray","dur":"-","desc":"Detiene 10 (20**) de sangrado (Recupera 20 de Vitalidad***)","sec":null,"tags":["berserk","soporte"]},{"name":"BULLET TIME I","price":100,"aplic":"Inhalación","dur":"5 min (10 min*)","desc":"+1 (2**) PA, +5 (10**) reflejos (+5 Crítico***)","sec":" -5 Vitalidad máx.","tags":["sigilo","tirador","soporte"]},{"name":"BULLET TIME II","price":200,"aplic":"Inhalación","dur":"5 min (10 min*)","desc":"+2 (4**) PA, +10 (20**) reflejos (+5 Crítico***)","sec":" -5 Vitalidad máx.","tags":["sigilo","tirador","soporte"]},{"name":"BULLET TIME III","price":400,"aplic":"Inhalación","dur":"5 min (10 min*)","desc":"+3 (6**) PA, +15 (30**) reflejos (+5 Crítico***)","sec":" -5 Vitalidad máx.","tags":["sigilo","tirador","soporte"]},{"name":"DORPH I","price":150,"aplic":"Inhalación","dur":"10 min (20 min*)","desc":"+10 (20**) Fortaleza , niega penalizadores por daños (+10 RD***)","sec":" -5 Vitalidad máx.","tags":["berserk","soporte"]},{"name":"DORPH II","price":300,"aplic":"Inhalación","dur":"10 min (20 min*)","desc":"+15 (30**) Fortaleza, niega penalizadores por daños (+15 RD***)","sec":" -5 Vitalidad máx.","tags":["berserk","soporte"]},{"name":"DORPH III","price":600,"aplic":"Inhalación","dur":"10 min (20 min*)","desc":"+20 (40**) Fortaleza, niega penalizadores por daños (+20 RD***)","sec":" -5 Vitalidad máx.","tags":["berserk","soporte"]},{"name":"OJO ROJO I","price":100,"aplic":"Spray ocular","dur":"5 min (10 min*)","desc":"+5 (10**) precisión, +10 (20**) Percepción (Visión nocturna***)","sec":" -5 Vitalidad máx.","tags":["tirador","soporte"]},{"name":"OJO ROJO II","price":200,"aplic":"Spray ocular","dur":"5 min (10 min*)","desc":"+10 (20**) precisión, +15 (30**) Percepción (Visión nocturna***)","sec":" -5 Vitalidad máx.","tags":["tirador","soporte"]},{"name":"OJO ROJO III","price":400,"aplic":"Spray ocular","dur":"5 min (10 min*)","desc":"+15 (30**) precisión, +20 (40**) Percepción (Visión nocturna***)","sec":" -5 Vitalidad máx.","tags":["tirador","soporte"]},{"name":"MR HIDE I","price":150,"aplic":"Inyectable","dur":"10 min (20 min*)","desc":"+3 (6**) Potencia, +10 (20**) Fortaleza (Ignora penalizadores y daño por tiempo***)","sec":" -5 Vitalidad máx., Vitalidad oculta para el jugador","tags":["berserk","soporte"]},{"name":"MR HIDE II","price":300,"aplic":"Inyectable","dur":"10 min (20 min*)","desc":"+5 (10**) Potencia, +15 (30**) Fortaleza (Ignora penalizadores y daño por tiempo***)","sec":" -5 Vitalidad máx., Vitalidad oculta para el jugador","tags":["berserk","soporte"]},{"name":"MR HIDE III","price":600,"aplic":"Inyectable","dur":"10 min (20 min*)","desc":"+7 (14**) Potencia, +20 (40**) Fortaleza (Ignora penalizadores y daño por tiempo***)","sec":" -5 Vitalidad máx., Vitalidad oculta para el jugador","tags":["berserk","soporte"]},{"name":"BOOSTER I","price":200,"aplic":"Inhalación","dur":"5min (10 min*)","desc":"+5 (10**) a cualquier acción (+5 Crítico***)","sec":" -5 Vitalidad máx.","tags":["netrunner","tirador","soporte","sigilo"]},{"name":"BOOSTER II","price":400,"aplic":"Inhalación","dur":"5min (10 min*)","desc":"+10 (20**) a cualquier acción (+5 Crítico***)","sec":" -5 Vitalidad máx.","tags":["netrunner","tirador","soporte","sigilo"]},{"name":"BOOSTER III","price":800,"aplic":"Inhalación","dur":"5min (10 min*)","desc":"+15 (30**) a cualquier acción (+5 Crítico***)","sec":" -5 Vitalidad máx.","tags":["netrunner","tirador","soporte","sigilo"]},{"name":"RAM JOLT I","price":100,"aplic":"Pastillas","dur":"30 min (1 hora*)","desc":"+2 RAM, +1 RAM Regen","sec":" -5 Vitalidad máx.","tags":["netrunner","soporte"]},{"name":"RAM JOLT II","price":200,"aplic":"Pastillas","dur":"30 min (1 hora*)","desc":"+4 RAM, +1 RAM Regen","sec":" -5 Vitalidad máx.","tags":["netrunner","soporte"]},{"name":"RAM JOLT III","price":400,"aplic":"Pastillas","dur":"30 min (1 hora*)","desc":"+6 RAM, +1 RAM Regen","sec":" -5 Vitalidad máx.","tags":["netrunner","soporte"]},{"name":"SYNCOMP","price":100,"aplic":"Inyectable","dur":"1 hora (2 horas*)","desc":"Antidoto (+20 Fortaleza***)","sec":"-10 Reflejos x 1h","tags":["berserk","soporte"]},{"name":"STIM","price":300,"aplic":"Inhalación","dur":"1 hora (2 horas*)","desc":"+5 (10**) a estadísticas primarias y secundarias (+5 Crítico***)","sec":"Alucinaciones x 1h","tags":["tirador","soporte","sigilo"]},{"name":"BLACK LACE","price":300,"aplic":"Inhalación","dur":"1 hora (2 horas*)","desc":"+5 (10**) Crítico, +15 (+30**) RD (+10 estadísticas primarias y secundarias***)","sec":"-30 Resolución, puede causar cyberpsicosis","tags":["berserk","tirador","soporte","sigilo"]},{"name":"SYNTHCOKE","price":300,"aplic":"Inhalación","dur":"30 min (1 hora*)","desc":"Euforia, hipervigilancia","sec":"Paranoia x 1h","tags":["soporte"]},{"name":"BLUE GLASS","price":100,"aplic":"Inhalación","dur":"30 min (1 hora*)","desc":"Causa alucinaciones ","sec":"30% de quedarse en blanco en situaciones de estress ","tags":["soporte"]},{"name":"MIDNIGHT EXPRESS","price":500,"aplic":"Chicle","dur":"1 hora (2 horas*)","desc":"Causa euforia, incremento en el líbido, resistencia y desinhibición","sec":"?","tags":["soporte"]}],"chips":[{"name":"HD","price":500,"ubic":"MACE","desc":"DISPOSITIVO DE ALMACENAMIENTO","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"SKILL I","price":15000,"ubic":"MACE","desc":"+10 CONOCIMIENTO","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"SKILL II","price":25000,"ubic":"MACE","desc":"+15 CONOCIMIENTO","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"SKILL III","price":50000,"ubic":"MACE","desc":"+20 CONOCIMIENTO","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"STAT I","price":500000,"ubic":"MACE","desc":"+5 CARACTERÍSTICA","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"STAT II","price":1000000,"ubic":"MACE","desc":"+10 CARACTERÍSTICA","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"STAT III","price":3000000,"ubic":"MACE","desc":"+15 CARACTERÍSTICA","tags":["berserk","sigilo","netrunner","tirador","soporte"]},{"name":"STAT IV","price":5000000,"ubic":"MACE","desc":"+20 CARACTERÍSTICA","tags":["berserk","sigilo","netrunner","tirador","soporte"]}],"meritos":[{"nivel":2,"name":"Que siga la fiesta!","req":"-","rangos":1,"desc":"Dobla la duración de los efectos de los medicamentos y drogas "},{"nivel":2,"name":"Viviendo al límite","req":"Estilo 50","rangos":1,"desc":"+20 margen de Estilo"},{"nivel":3,"name":"Hasta el infinito y mas allá!","req":"-","rangos":1,"desc":"Dobla los efectos base de los medicamentos y drogas"},{"nivel":3,"name":"Zero Cool","req":"Informática 50","rangos":1,"desc":"+20 Defensa contra hacks"},{"nivel":3,"name":"Crash Override","req":"Informática 60","rangos":1,"desc":"Doble duración de hacks"},{"nivel":3,"name":"Edgerunner","req":"Estilo 60","rangos":1,"desc":"+1 turno de duración de bono de estilo (no se apila con nuevos efectos)"},{"nivel":4,"name":"Ultramega OK","req":"-","rangos":1,"desc":"Agrega un nuevo efecto a los medicamentos y drogas (ver tabla de medicamentos y drogas)"},{"nivel":4,"name":"Acid Burn","req":"Informática 70","rangos":1,"desc":"-20 Defensa a hacks enemiga"},{"nivel":4,"name":"The Plague","req":"Informática 70","rangos":1,"desc":"Replica el efecto de un hack en un objetivo hasta 10m"},{"nivel":5,"name":"Como lágrimas en la lluvia","req":"DET 80","rangos":1,"desc":"Permite estar activo por 1 turno extra luego de recibir daño letal"},{"nivel":5,"name":"Cereal Killer","req":"Informática 80","rangos":1,"desc":"-1 PA de hacks"},{"nivel":5,"name":"El mundo es mío","req":"Estilo 80","rangos":1,"desc":"Duplica el bono de estilo"},{"nivel":6,"name":"Hecho diferente","req":"-","rangos":4,"desc":"+50 límite de implantes"},{"nivel":8,"name":"Where is my mind?","req":null,"rangos":1,"desc":"Ignora los efectos de leves de cyberpsicosis"},{"nivel":9,"name":"War machine","req":null,"rangos":1,"desc":"Ignora los efectos de moderados de cyberpsicosis"},{"nivel":10,"name":"Blade Runner","req":null,"rangos":1,"desc":"Ignora los efectos de la cyberpsicosis"}]};
+</script>
+<script>
+const ARCH={berserk:'Tanque / Berserker',sigilo:'Ninja / Sigilo',netrunner:'Netrunner / Hacker',tirador:'Solo / Tirador',soporte:'Médico / Soporte'};
+const SLOT_ORDER=['Sistema Operativo','Corteza Frontal','Ojos','Sistema Nervioso','Sistema Circulatorio','Sist. Tegumentario','Esqueleto','Manos','Brazos','Piernas'];
+const PRIO={
+  berserk:['Brazos','Esqueleto','Sist. Tegumentario','Sistema Circulatorio','Sistema Operativo'],
+  sigilo:['Sistema Operativo','Sist. Tegumentario','Sistema Nervioso','Brazos','Piernas'],
+  netrunner:['Sistema Operativo','Corteza Frontal','Ojos','Manos','Sistema Circulatorio'],
+  tirador:['Manos','Ojos','Sistema Nervioso','Esqueleto','Brazos'],
+  soporte:['Sistema Circulatorio','Sist. Tegumentario','Esqueleto','Corteza Frontal','Sistema Operativo']
+};
+const fmt=n=>(n==null?'—':'€$ '+Number(n).toLocaleString('es-AR'));
+const num=v=>{const n=parseInt(String(v).replace(/[^0-9-]/g,''),10);return isNaN(n)?0:n;};
+
+/* ---------- STATE / PERSISTENCE ---------- */
+const KEY='nightcity2099_v1';
+let DB={players:{},current:null};
+function load(){try{const r=localStorage.getItem(KEY);if(r)DB=JSON.parse(r);}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+function blankBuild(name){return{charName:name,archetype:'berserk',wallet:0,det:0,con:0,cargaMax:'',note:'',items:[]};}
+function cur(){return DB.players[DB.current];}
+
+load();
+if(!DB.current||!DB.players[DB.current]){const n='Personaje 1';DB.players[n]=blankBuild(n);DB.current=n;save();}
+
+/* ---------- ELEMENTS ---------- */
+const $=id=>document.getElementById(id);
+let activeTab='implants', activeSlot='Sistema Operativo';
+
+/* ---------- CARGA helpers ---------- */
+function maxCarga(b){if(b.cargaMax!==''&&b.cargaMax!=null)return num(b.cargaMax);return num(b.det)+Math.floor(num(b.con)/2);}
+function itemCarga(it){return it.carga||0;}
+function findImplant(slot,name){return (CATALOG.implants[slot]||[]).find(x=>x.name===name);}
+
+/* ---------- BUILD ops ---------- */
+function addItem(it){const b=cur();
+  if(it.kind==='implant'){
+    const idx=b.items.findIndex(x=>x.kind==='implant'&&x.slot===it.slot&&x.name===it.name);
+    if(idx>=0){if(b.items[idx].tier===it.tier){b.items.splice(idx,1);} else {b.items[idx]=it;}}
+    else b.items.push(it);
+  } else {
+    const idx=b.items.findIndex(x=>x.kind===it.kind&&x.name===it.name);
+    if(idx>=0) b.items[idx].qty=(b.items[idx].qty||1)+1;
+    else {it.qty=1; b.items.push(it);}
+  }
+  save();renderAll();
+}
+function removeItem(i){lastRemoved={item:cur().items[i],idx:i,player:DB.current};cur().items.splice(i,1);save();renderAll();}
+function decItem(i){const it=cur().items[i];if(it.qty>1){it.qty--;}else{lastRemoved={item:it,idx:i,player:DB.current};cur().items.splice(i,1);}save();renderAll();}
+let lastRemoved=null;
+function undoRemove(){if(!lastRemoved)return;if(DB.players[lastRemoved.player]){DB.current=lastRemoved.player;const arr=cur().items;arr.splice(Math.min(lastRemoved.idx,arr.length),0,lastRemoved.item);}lastRemoved=null;save();renderAll();}
+function setPrice(i){const it=cur().items[i];const cur0=it.userPrice!=null?it.userPrice:'';const v=prompt('Precio acordado con el máster para "'+it.name+'" (€$). Dejá vacío para "a convenir":',cur0);if(v===null)return;it.userPrice=(v.trim()===''?null:num(v));save();renderAll();}
+
+/* ---------- TOTALS ---------- */
+function totals(){const b=cur();let spent=0,carga=0,unpriced=0;
+  b.items.forEach(it=>{const q=it.qty||1;
+    const eff=effPrice(it);
+    if(eff==null){unpriced++;}else{spent+=eff*q;}
+    if(it.kind==='implant')carga+=itemCarga(it);
+  });
+  return{spent,carga,unpriced,left:num(b.wallet)-spent,max:maxCarga(b)};
+}
+/* effective price: manual userPrice overrides a null listed price */
+function effPrice(it){if(it.price!=null)return it.price;if(it.userPrice!=null&&it.userPrice!=='')return num(it.userPrice);return null;}
+
+/* ---------- RENDER: player + fields ---------- */
+function renderPlayers(){
+  const sel=$('playerSelect');sel.innerHTML='';
+  Object.keys(DB.players).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;if(n===DB.current)o.selected=true;sel.appendChild(o);});
+}
+function renderFields(){const b=cur();
+  $('charName').value=b.charName||'';
+  $('archetype').value=b.archetype;
+  $('wallet').value=b.wallet?Number(b.wallet).toLocaleString('es-AR'):'';
+  $('det').value=b.det||0;$('con').value=b.con||0;$('cargaMax').value=b.cargaMax||'';
+  $('charNote').value=b.note||'';
+  $('cargaHint').textContent='Carga máx. = DET + (CON / 2)  ·  calculado: '+(num(b.det)+Math.floor(num(b.con)/2));
+}
+
+/* ---------- RENDER: balance + build ---------- */
+function renderBalance(){const b=cur();const t=totals();
+  $('sWallet').textContent=fmt(num(b.wallet));
+  $('sSpent').textContent=fmt(t.spent);
+  const left=$('sLeft');left.textContent=fmt(t.left);
+  left.className='v mono '+(t.left<0?'neg':'ok');
+  $('sCarga').textContent=t.carga+' / '+t.max;
+  $('sCarga').className='v mono '+(t.carga>t.max?'neg':'');
+  const bar=$('cargaBar');const pct=t.max>0?Math.min(100,t.carga/t.max*100):0;
+  bar.className='bar'+(t.carga>t.max?' over':'');bar.querySelector('i').style.width=pct+'%';
+  let w='';
+  if(t.left<0)w+=`<div class="warnbox">⚠ Te pasaste por ${fmt(-t.left)}. Tu billetera no alcanza.</div>`;
+  if(t.carga>t.max)w+=`<div class="warnbox">⚠ Sobrecarga de implantes: ${t.carga-t.max} por encima del límite. Riesgo de cyberpsicosis.</div>`;
+  if(t.unpriced>0)w+=`<div class="note" style="padding-left:0">* ${t.unpriced} ítem(s) sin precio listado (armas / T6). Coordiná el costo con tu máster.</div>`;
+  $('overWarn').innerHTML=w;
+  // mobile HUD mirror
+  const mhl=$('mhLeft');if(mhl){mhl.textContent=fmt(t.left);mhl.className='mh-v '+(t.left<0?'neg':'ok');}
+  const mhc=$('mhCarga');if(mhc){mhc.textContent=t.carga+' / '+t.max;mhc.className='mh-v '+(t.carga>t.max?'neg':'');}
+}
+function renderBuild(){const b=cur();const box=$('buildList');
+  const undoBar=lastRemoved?`<div class="note" style="padding:0 0 8px"><span class="btn tiny" onclick="undoRemove()">↩ Deshacer (${lastRemoved.item.name})</span></div>`:'';
+  if(!b.items.length){box.innerHTML=undoBar+'<div class="empty">Todavía no agregaste nada.</div>';return;}
+  const groups={};b.items.forEach((it,i)=>{const g=it.kind==='implant'?it.slot:({weapon:'Armas',mejora:'Mejoras de arma',quickhack:'Quickhacks',consumible:'Consumibles',chip:'Chips',merito:'Méritos'}[it.kind]||it.kind);(groups[g]=groups[g]||[]).push({it,i});});
+  let h=undoBar;
+  Object.keys(groups).forEach(g=>{h+=`<div class="grp-h">${g}</div>`;
+    groups[g].forEach(({it,i})=>{
+      const sub=it.kind==='implant'?`T${it.tier}${it.carga?' · carga '+it.carga:''}`:(it.qty>1?'x'+it.qty:'');
+      let priceCell;
+      if(it.price!=null){priceCell=`<span class="bp">${fmt(it.price*(it.qty||1))}</span>`;}
+      else if(it.userPrice!=null&&it.userPrice!==''){priceCell=`<span class="bp" style="cursor:pointer" title="Editar precio" onclick="setPrice(${i})">${fmt(num(it.userPrice)*(it.qty||1))} ✎</span>`;}
+      else {priceCell=`<span class="btn tiny" style="border-color:var(--yellow);color:var(--yellow)" onclick="setPrice(${i})">€$ poner precio</span>`;}
+      h+=`<div class="build-item"><span class="bn">${it.name}${sub?` <small>${sub}</small>`:''}</span>
+        ${priceCell}
+        ${it.qty>1?`<span class="btn tiny" onclick="decItem(${i})">−</span>`:''}
+        <span class="btn tiny warn" onclick="removeItem(${i})">✕</span></div>`;
+    });
+  });
+  box.innerHTML=h;
+}
+
+/* ---------- RENDER: tabs ---------- */
+const TABS=[['implants','Implantes'],['weapons','Armas'],['mejoras','Mejoras'],['quickhacks','Quickhacks'],['consumibles','Consumibles'],['chips','Chips'],['meritos','Méritos']];
+function renderTabs(){$('tabs').innerHTML=TABS.map(([k,l])=>`<div class="tab ${k===activeTab?'active':''}" data-tab="${k}">${l}</div>`).join('');
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{activeTab=t.dataset.tab;renderTabs();renderCatalog();});}
+
+/* ---------- helpers for catalog filtering ---------- */
+function matchSearch(text){const q=$('search').value.trim().toLowerCase();return !q||text.toLowerCase().includes(q);}
+function isRec(tags){return tags&&tags.includes(cur().archetype);}
+function selectedTier(slot,name){const it=cur().items.find(x=>x.kind==='implant'&&x.slot===slot&&x.name===name);return it?it.tier:0;}
+function applySort(arr,priceOf){const s=$('sortBy')?$('sortBy').value:'default';if(s==='default')return arr;
+  const a=arr.slice();a.sort((x,y)=>{const px=priceOf(x),py=priceOf(y);const vx=px==null?Infinity:px,vy=py==null?Infinity:py;return s==='price-asc'?vx-vy:vy-vx;});return a;}
+function cheapestTierPrice(it){const t=it.tiers.find(t=>t.price!=null);return t?t.price:null;}
+
+/* ---------- RENDER: catalog ---------- */
+function renderCatalog(){
+  const slotbar=$('slotbar'),note=$('catNote'),list=$('catalogList');
+  const onlyRec=$('onlyRec').checked, onlyAff=$('onlyAfford').checked, left=totals().left;
+  slotbar.innerHTML='';note.innerHTML='';
+  if(activeTab==='implants'){
+    slotbar.innerHTML=SLOT_ORDER.map(s=>`<div class="slotbtn ${s===activeSlot?'active':''}" data-slot="${s}">${s}</div>`).join('');
+    slotbar.querySelectorAll('.slotbtn').forEach(el=>el.onclick=()=>{activeSlot=el.dataset.slot;renderCatalog();});
+    note.textContent='Elegí un tier para agregar el implante. Volvé a tocar el mismo tier para quitarlo. T6 es la versión legendaria (sin precio listado).';
+    let items=applySort(CATALOG.implants[activeSlot]||[],cheapestTierPrice);
+    let h='';
+    items.forEach(it=>{
+      const blob=it.name+' '+it.tiers.map(t=>t.effect).join(' ');
+      if(!matchSearch(blob))return;
+      if(onlyRec&&!isRec(it.tags))return;
+      const cheapest=it.tiers.find(t=>t.price!=null);
+      if(onlyAff&&cheapest&&cheapest.price>left)return;
+      const seltier=selectedTier(activeSlot,it.name);
+      h+=`<div class="item ${isRec(it.tags)?'rec':''}">
+        <div class="top"><div><div class="nm">${it.name} ${isRec(it.tags)?'<span class="recbadge">TU ROL</span>':''}</div>
+        <div class="meta">carga ${it.carga||'?'}${it.carga6?` · T6 carga ${it.carga6}`:''} · ${it.tags.map(t=>ARCH[t].split(' / ')[0]).join(', ')}</div></div></div>
+        <div class="tiers">`;
+      it.tiers.forEach(t=>{
+        const c=(t.tier===6?(it.carga6||it.carga):it.carga)||0;
+        h+=`<div class="tierbtn ${t.tier===6?'t6':''} ${seltier===t.tier?'sel':''}" title="${(t.effect||'').replace(/"/g,'')}"
+          onclick='addItem(${JSON.stringify({kind:'implant',slot:activeSlot,name:it.name,tier:t.tier,price:t.price,carga:c})})'>
+          T${t.tier}<b>${t.price==null?'✦':'€$'+Number(t.price).toLocaleString('es-AR')}</b></div>`;
+      });
+      h+=`</div></div>`;
+    });
+    list.innerHTML=h||'<div class="empty">Sin resultados.</div>';
+  }
+  else if(activeTab==='weapons'){
+    note.textContent='Las armas no traen precio en la planilla (se consiguen jugando o se coordinan con el máster). Se agregan como referencia con costo a convenir.';
+    let h='';
+    CATALOG.weapons.forEach(w=>{
+      const blob=w.name+' '+(w.cat||'')+' '+(w.tipo||'')+' '+(w.efecto||'');
+      if(!matchSearch(blob))return; if(onlyRec&&!isRec(w.tags))return;
+      h+=`<div class="item ${isRec(w.tags)?'rec':''}"><div class="top">
+        <div><div class="nm">${w.name} ${isRec(w.tags)?'<span class="recbadge">TU ROL</span>':''}</div>
+        <div class="meta">${w.cat||''} · ${w.tipo||''} · ${w.calibre||''} · ${w.marca||''}</div>
+        <div class="eff">Daño ${w.dano||'?'} · Rango ${w.rango||'?'} · PA ${w.pa||'?'} · Cap ${w.cap||'?'}${w.efecto?' · '+w.efecto:''}</div></div>
+        <button class="btn add tiny" onclick='addItem(${JSON.stringify({kind:"weapon",name:w.name,price:null})})'>+ Agregar</button>
+        </div></div>`;
+    });
+    list.innerHTML=h||'<div class="empty">Sin resultados.</div>';
+  }
+  else { // simple priced lists
+    const map={mejoras:'mejoras',quickhacks:'quickhacks',consumibles:'consumibles',chips:'chips',meritos:'meritos'};
+    const arr=applySort(CATALOG[map[activeTab]]||[],o=>o.price);
+    let h='';
+    arr.forEach(o=>{
+      const isMerit=activeTab==='meritos';
+      const price=isMerit?null:o.price;
+      const blob=(o.name||'')+' '+(o.effect||o.desc||'')+' '+(o.cat||o.tipo||'');
+      if(!matchSearch(blob))return;
+      if(onlyRec&&o.tags&&!isRec(o.tags))return;
+      if(onlyAff&&price!=null&&price>left)return;
+      let meta='',eff='';
+      if(activeTab==='mejoras'){meta=`${o.cat} · ${o.marca||''}`;eff=o.effect;}
+      else if(activeTab==='quickhacks'){meta=`${o.tipo||''} · RAM ${o.ram||'?'} · PA ${o.pa||'?'} · ${o.dur||''}`;eff=o.desc;}
+      else if(activeTab==='consumibles'){meta=`${o.aplic||''} · ${o.dur||''}`;eff=(o.desc||'')+(o.sec?` · ⚠ ${o.sec}`:'');}
+      else if(activeTab==='chips'){meta=`${o.ubic||''}`;eff=o.desc;}
+      else if(isMerit){meta=`Nivel ${o.nivel||'?'} · ${o.req&&o.req!=='-'?'Req: '+o.req:'sin requisito'}`;eff=o.desc;}
+      const rec=o.tags&&isRec(o.tags);
+      h+=`<div class="item ${rec?'rec':''}"><div class="top">
+        <div><div class="nm">${o.name} ${rec?'<span class="recbadge">TU ROL</span>':''}</div>
+        <div class="meta">${meta}</div><div class="eff">${eff||''}</div></div>
+        <div style="text-align:right">${price!=null?`<div class="price">${fmt(price)}</div>`:''}
+        ${isMerit?'':`<button class="btn add tiny" style="margin-top:6px" onclick='addItem(${JSON.stringify({kind:activeTab.slice(0,-1)==='consumible'?'consumible':activeTab.replace(/s$/,''),name:o.name,price:price})})'>+ Agregar</button>`}</div>
+        </div></div>`;
+    });
+    if(activeTab==='meritos')note.textContent='Referencia de méritos por nivel (no tienen costo en eddies).';
+    list.innerHTML=h||'<div class="empty">Sin resultados.</div>';
+  }
+}
+
+/* ---------- SUGGESTIONS ---------- */
+function suggest(){const b=cur();const arq=b.archetype;const left=totals().left;
+  let h=`<p style="font-size:12px;color:var(--txt2);margin-bottom:12px">Kit base para <b style="color:var(--cyan)">${ARCH[arq]}</b> ordenado por prioridad. Restante: <b class="mono" style="color:var(--yellow)">${fmt(left)}</b>. Tocá "agregar" en lo que quieras sumar.</p>`;
+  // implants by priority slot: cheapest tier-1 recommended in slot
+  h+=`<div class="sug-card" style="margin-bottom:10px"><div class="sh">Implantes clave</div>`;
+  PRIO[arq].forEach(slot=>{
+    const cands=(CATALOG.implants[slot]||[]).filter(it=>it.tags.includes(arq));
+    if(!cands.length)return;
+    cands.sort((a,c)=>{const pa=(a.tiers.find(t=>t.price!=null)||{}).price||1e9;const pc=(c.tiers.find(t=>t.price!=null)||{}).price||1e9;return pa-pc;});
+    const it=cands[0];const t1=it.tiers.find(t=>t.price!=null);if(!t1)return;
+    const c=it.carga||0;
+    h+=`<div class="build-item"><span class="bn">${it.name} <small>${slot} · T${t1.tier} · carga ${c}</small></span>
+      <span class="bp">${fmt(t1.price)}</span>
+      <span class="btn add tiny" onclick='addItem(${JSON.stringify({kind:"implant",slot:slot,name:it.name,tier:t1.tier,price:t1.price,carga:c})})'>+</span></div>`;
+  });
+  h+=`</div>`;
+  // weapons
+  const w=CATALOG.weapons.filter(x=>x.tags.includes(arq)).slice(0,3);
+  if(w.length){h+=`<div class="sug-card" style="margin-bottom:10px"><div class="sh">Armas recomendadas</div>`;
+    w.forEach(x=>{h+=`<div class="build-item"><span class="bn">${x.name} <small>${x.cat||''} · ${x.tipo||''} · Daño ${x.dano||'?'}</small></span>
+      <span class="bp">a convenir</span>
+      <span class="btn add tiny" onclick='addItem(${JSON.stringify({kind:"weapon",name:x.name,price:null})})'>+</span></div>`;});
+    h+=`</div>`;}
+  // quickhacks (netrunner) or consumibles (others)
+  if(arq==='netrunner'){
+    const qh=CATALOG.quickhacks.filter(q=>q.price!=null).sort((a,c)=>a.price-c.price).slice(0,4);
+    h+=`<div class="sug-card" style="margin-bottom:10px"><div class="sh">Quickhacks para arrancar</div>`;
+    qh.forEach(q=>{h+=`<div class="build-item"><span class="bn">${q.name} <small>${q.tipo||''} · RAM ${q.ram}</small></span>
+      <span class="bp">${fmt(q.price)}</span><span class="btn add tiny" onclick='addItem(${JSON.stringify({kind:"quickhack",name:q.name,price:q.price})})'>+</span></div>`;});
+    h+=`</div>`;
+  }
+  const cons=CATALOG.consumibles.filter(c=>c.tags&&c.tags.includes(arq)).sort((a,c)=>a.price-c.price).slice(0,4);
+  if(cons.length){h+=`<div class="sug-card"><div class="sh">Consumibles útiles</div>`;
+    cons.forEach(c=>{h+=`<div class="build-item"><span class="bn">${c.name} <small>${c.desc||''}</small></span>
+      <span class="bp">${fmt(c.price)}</span><span class="btn add tiny" onclick='addItem(${JSON.stringify({kind:"consumible",name:c.name,price:c.price})})'>+</span></div>`;});
+    h+=`</div>`;}
+  $('sugBody').innerHTML=h;$('sugModal').classList.add('show');
+}
+
+/* ---------- EVENTS ---------- */
+function renderAll(){renderPlayers();renderFields();renderBalance();renderBuild();renderTabs();renderCatalog();}
+$('charName').oninput=e=>{cur().charName=e.target.value;save();};
+$('charName').onblur=e=>{const v=(e.target.value||'').trim();const old=DB.current;
+  if(!v||v===old)return;
+  let key=v; if(DB.players[key]&&key!==old){key=v+' ('+Date.now().toString().slice(-4)+')';}
+  DB.players[key]=cur();DB.players[key].charName=v;if(key!==old)delete DB.players[old];
+  DB.current=key;save();renderPlayers();};
+$('archetype').onchange=e=>{cur().archetype=e.target.value;save();renderAll();};
+$('wallet').oninput=e=>{cur().wallet=num(e.target.value);save();renderBalance();renderCatalog();};
+$('wallet').onblur=e=>{e.target.value=cur().wallet?Number(cur().wallet).toLocaleString('es-AR'):'';};
+['det','con'].forEach(id=>$(id).oninput=e=>{cur()[id]=num(e.target.value);save();renderFields();renderBalance();});
+$('cargaMax').oninput=e=>{cur().cargaMax=e.target.value;save();renderBalance();};
+$('search').oninput=()=>renderCatalog();
+$('onlyRec').onchange=()=>renderCatalog();
+$('onlyAfford').onchange=()=>renderCatalog();
+$('playerSelect').onchange=e=>{DB.current=e.target.value;save();renderAll();};
+$('newPlayerBtn').onclick=()=>{let n=prompt('Nombre del nuevo personaje:','Personaje '+(Object.keys(DB.players).length+1));if(!n)return;if(DB.players[n]){alert('Ya existe.');return;}DB.players[n]=blankBuild(n);DB.current=n;save();renderAll();};
+$('suggestBtn').onclick=suggest;
+$('sugClose').onclick=()=>$('sugModal').classList.remove('show');
+$('sugModal').onclick=e=>{if(e.target===$('sugModal'))$('sugModal').classList.remove('show');};
+$('clearBtn').onclick=()=>{if(confirm('¿Vaciar el equipo de este personaje?')){cur().items=[];save();renderAll();}};
+$('ioBtn').onclick=()=>{$('ioText').value=JSON.stringify({name:DB.current,build:cur()});$('cloudPerson').value=cur().charName||DB.current||'';$('cloudPin').value='';$('cloudStatus').innerHTML='';$('cloudList').innerHTML='';$('ioModal').classList.add('show');};
+$('ioClose').onclick=()=>$('ioModal').classList.remove('show');
+$('ioModal').onclick=e=>{if(e.target===$('ioModal'))$('ioModal').classList.remove('show');};
+$('ioExport').onclick=()=>{$('ioText').value=JSON.stringify({name:DB.current,build:cur()},null,1);$('ioText').select();};
+$('ioImport').onclick=()=>{try{const o=JSON.parse($('ioText').value);if(!o.build)throw 0;let n=o.name||'Importado';while(DB.players[n]&&!confirm('Sobrescribir "'+n+'"?')){n=prompt('Guardar como:',n+'*');if(!n)return;}DB.players[n]=o.build;DB.current=n;save();$('ioModal').classList.remove('show');renderAll();}catch(e){alert('Texto inválido.');}};
+
+/* ---------- NOTE / SORT ---------- */
+$('charNote').oninput=e=>{cur().note=e.target.value;save();};
+$('sortBy').onchange=()=>renderCatalog();
+
+/* ---------- MOBILE HUD ---------- */
+$('mhBtn').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});};
+
+/* ---------- GROUP VIEW ---------- */
+function playerTotals(b){let spent=0,carga=0;(b.items||[]).forEach(it=>{const q=it.qty||1;const p=(it.price!=null?it.price:(it.userPrice!=null&&it.userPrice!==''?num(it.userPrice):null));if(p!=null)spent+=p*q;if(it.kind==='implant')carga+=(it.carga||0);});
+  const max=(b.cargaMax!==''&&b.cargaMax!=null)?num(b.cargaMax):num(b.det)+Math.floor(num(b.con)/2);
+  return{spent,carga,max,left:num(b.wallet)-spent};}
+function showGroup(){const names=Object.keys(DB.players);let tw=0,ts=0,h='';
+  names.forEach((n,gi)=>{const b=DB.players[n];const t=playerTotals(b);tw+=num(b.wallet);ts+=t.spent;
+    h+=`<div class="grp-player ${n===DB.current?'cur':''}" data-gi="${gi}">
+      <div class="gp-top"><span class="gp-name">${(b.charName||n).replace(/</g,'&lt;')}</span><span class="gp-arch">${ARCH[b.archetype]||''}</span></div>
+      <div class="gp-stats"><span>Billetera <b>${fmt(num(b.wallet))}</b></span><span>Gastado ${fmt(t.spent)}</span>
+      <span class="${t.left<0?'neg':''}">Restante <b class="${t.left<0?'neg':''}">${fmt(t.left)}</b></span>
+      <span class="${t.carga>t.max?'neg':''}">Carga ${t.carga}/${t.max}</span></div></div>`;});
+  h+=`<div class="grp-total"><span>TOTAL DEL GRUPO</span><span>billetera <b>${fmt(tw)}</b> · gastado ${fmt(ts)} · resta <b>${fmt(tw-ts)}</b></span></div>`;
+  $('groupBody').innerHTML=h;
+  $('groupBody').querySelectorAll('.grp-player').forEach(el=>el.onclick=()=>pickPlayer(names[+el.dataset.gi]));
+  $('groupModal').classList.add('show');}
+function pickPlayer(n){DB.current=n;save();$('groupModal').classList.remove('show');renderAll();}
+$('groupBtn').onclick=showGroup;
+$('groupClose').onclick=()=>$('groupModal').classList.remove('show');
+$('groupModal').onclick=e=>{if(e.target===$('groupModal'))$('groupModal').classList.remove('show');};
+
+/* ---------- SHARE BY LINK ---------- */
+function b64enc(s){return btoa(unescape(encodeURIComponent(s)));}
+function b64dec(s){return decodeURIComponent(escape(atob(s)));}
+$('ioLink').onclick=()=>{
+  const payload=b64enc(JSON.stringify({name:DB.current,build:cur()}));
+  const url=location.origin+location.pathname+'#b='+encodeURIComponent(payload);
+  const done=ok=>{$('ioLinkNote').innerHTML=ok?'✓ Link copiado. Pegalo por WhatsApp/Discord: al abrirlo se carga este personaje.':'No se pudo copiar solo. Copialo del cuadro de arriba (lo dejé ahí).';};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>done(true)).catch(()=>{$('ioText').value=url;$('ioText').select();done(false);});}
+  else{$('ioText').value=url;$('ioText').select();done(false);}
+};
+function tryImportFromHash(){const m=location.hash.match(/#b=(.+)/);if(!m)return;
+  try{const o=JSON.parse(b64dec(decodeURIComponent(m[1])));if(!o.build)return;
+    if(confirm('Este link trae el personaje "'+(o.name||'?')+'". ¿Cargarlo?')){let n=o.name||'Importado';while(DB.players[n]&&!confirm('Ya existe "'+n+'". ¿Sobrescribir?')){n=prompt('Guardar como:',n+'*');if(!n){history.replaceState(null,'',location.pathname);return;}}DB.players[n]=o.build;DB.current=n;save();renderAll();}
+  }catch(e){}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+
+/* ---------- PRINT / PDF ---------- */
+$('ioPrint').onclick=()=>{const b=cur();const t=totals();
+  const groups={};b.items.forEach(it=>{const g=it.kind==='implant'?it.slot:({weapon:'Armas',mejora:'Mejoras',quickhack:'Quickhacks',consumible:'Consumibles',chip:'Chips',merito:'Méritos'}[it.kind]||it.kind);(groups[g]=groups[g]||[]).push(it);});
+  let body='';Object.keys(groups).forEach(g=>{body+=`<div class="p-grp">${g}</div>`;
+    groups[g].forEach(it=>{const sub=it.kind==='implant'?`T${it.tier}`:(it.qty>1?'x'+it.qty:'');const ep=effPrice(it);
+      body+=`<div class="p-row"><span>${it.name}${sub?' ('+sub+')':''}</span><span>${ep==null?'a convenir':fmt(ep*(it.qty||1))}</span></div>`;});});
+  if(!b.items.length)body='<div class="p-row"><span>Sin equipo cargado.</span><span></span></div>';
+  $('printArea').innerHTML=`<h1>${b.charName||DB.current}</h1>
+    <div class="p-sub">${ARCH[b.archetype]||''} · LEGADO 2099</div>
+    <div class="p-stats"><span>Billetera: ${fmt(num(b.wallet))}</span><span>Gastado: ${fmt(t.spent)}</span><span>Restante: ${fmt(t.left)}</span><span>Carga: ${t.carga}/${t.max}</span></div>
+    ${body}
+    ${b.note?`<div class="p-grp">Notas</div><div style="font-size:12px">${(b.note||'').replace(/</g,'&lt;')}</div>`:''}
+    <div class="p-foot">Developed by VDP · Vulgar Display of Power, 2099</div>`;
+  window.print();
+};
+
+/* ---------- CLOUD SYNC (Netlify DB) ---------- */
+const CLOUD_DEFAULT='/.netlify/functions/character';
+function cloudApi(){try{return localStorage.getItem('cloud_api_url')||CLOUD_DEFAULT;}catch(e){return CLOUD_DEFAULT;}}
+function cloudMsg(t,kind){const s=$('cloudStatus');const col=kind==='err'?'var(--magenta)':kind==='ok'?'var(--green)':'var(--txt2)';s.innerHTML=`<span style="color:${col}">${t}</span>`;}
+function offlineHint(){cloudMsg('No me pude conectar. La nube solo funciona con la app publicada en Netlify (abrila desde su URL .netlify.app, no como archivo local).','err');}
+
+async function cloudSave(){
+  const person=($('cloudPerson').value||'').trim();
+  if(!person){cloudMsg('Escribí tu nombre en la nube primero.','err');return;}
+  const pin=($('cloudPin').value||'').trim();
+  const body={person,data:cur(),pin};
+  cloudMsg('Guardando…');
+  try{
+    const r=await fetch(cloudApi(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok){cloudMsg('✓ Guardado en la nube como "'+person+'".','ok');}
+    else if(r.status===403){cloudMsg('✗ '+(j.error||'PIN incorrecto: ese slot está protegido por otra persona.'),'err');}
+    else{cloudMsg('✗ '+(j.error||('Error '+r.status)),'err');}
+  }catch(e){offlineHint();}
+}
+async function cloudLoadPerson(person){
+  cloudMsg('Trayendo "'+person+'"…');
+  try{
+    const r=await fetch(cloudApi()+'?person='+encodeURIComponent(person));
+    if(!r.ok){cloudMsg('✗ Error '+r.status,'err');return;}
+    const row=await r.json();
+    if(!row||!row.data){cloudMsg('No encontré a "'+person+'" en la nube.','err');return;}
+    let key=person; if(DB.players[key]&&!confirm('Ya tenés un "'+key+'" local. ¿Reemplazarlo con la versión de la nube?')){key=person+' (nube)';}
+    DB.players[key]=row.data; if(!DB.players[key].charName)DB.players[key].charName=person;
+    DB.current=key; save(); renderAll();
+    cloudMsg('✓ Cargado "'+person+'".','ok');
+  }catch(e){offlineHint();}
+}
+async function cloudList(){
+  cloudMsg('Cargando lista del grupo…');
+  try{
+    const r=await fetch(cloudApi());
+    if(!r.ok){cloudMsg('✗ Error '+r.status,'err');return;}
+    const rows=await r.json();
+    if(!Array.isArray(rows)||!rows.length){cloudMsg('Todavía no hay personajes guardados en la nube.','');$('cloudList').innerHTML='';return;}
+    cloudMsg('');
+    let h='';
+    rows.forEach((row,i)=>{const d=row.data||{};const when=row.updated_at?new Date(row.updated_at).toLocaleString('es-AR'):'';
+      h+=`<div class="grp-player" data-ci="${i}">
+        <div class="gp-top"><span class="gp-name">${(row.person||'').replace(/</g,'&lt;')}</span><span class="gp-arch">${ARCH[d.archetype]||''}</span></div>
+        <div class="gp-stats"><span>${d.charName?('PJ: '+(''+d.charName).replace(/</g,'&lt;')):''}</span><span>billetera €$ ${Number(d.wallet||0).toLocaleString('es-AR')}</span><span style="color:var(--dim)">${when}</span></div></div>`;});
+    $('cloudList').innerHTML=h;
+    const names=rows.map(x=>x.person);
+    $('cloudList').querySelectorAll('.grp-player').forEach(el=>el.onclick=()=>cloudLoadPerson(names[+el.dataset.ci]));
+  }catch(e){offlineHint();}
+}
+async function cloudLoadPrompt(){
+  // si no hay lista visible, traerla; si el usuario sabe el nombre, también puede tipear
+  const n=prompt('Nombre del personaje a traer de la nube (o tocá uno de la lista):',$('cloudPerson').value||'');
+  if(n&&n.trim())cloudLoadPerson(n.trim());
+}
+$('cloudSaveBtn').onclick=cloudSave;
+$('cloudLoadBtn').onclick=cloudLoadPrompt;
+$('cloudRefreshBtn').onclick=cloudList;
+
+tryImportFromHash();
+renderAll();
+</script>
+</body>
+</html>

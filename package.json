@@ -1,0 +1,10 @@
+{
+  "name": "nightcity2099-equipo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gestor de equipo LEGADO 2099 con guardado en la nube (Netlify DB). Developed by VDP.",
+  "dependencies": {
+    "@netlify/neon": "^1.0.0"
+  }
+}

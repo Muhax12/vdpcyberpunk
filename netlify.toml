@@ -1,0 +1,5 @@
+[build]
+  # La web (index.html) se publica desde la raíz del proyecto
+  publish = "."
+  # Las funciones serverless viven acá
+  functions = "netlify/functions"
