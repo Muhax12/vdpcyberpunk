@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIGHT CITY 2099 // Gestor de Equipo — Developed by VDP · Vulgar Display of Power, 2099</title>
+<title>NIGHT CITY 2099 // Gestor de Equipo — Developed by VDV · Vulgar Display of Violence, 2099</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -42,7 +42,8 @@ header{
 .logo b{color:var(--yellow)}
 .logo span{color:var(--magenta)}
 .tag-2099{font-family:'Share Tech Mono';color:var(--dim);font-size:11px;border:1px solid var(--line);padding:2px 7px;border-radius:3px}
-.vdp{font-family:'Share Tech Mono';font-size:10px;letter-spacing:1px;color:var(--magenta);opacity:.85;text-transform:uppercase;white-space:nowrap}
+.vdp{font-family:'Share Tech Mono';font-size:10px;letter-spacing:1px;color:var(--magenta);text-transform:uppercase;white-space:nowrap;
+  border:1px solid var(--magenta);border-radius:3px;padding:2px 8px;text-shadow:0 0 8px rgba(255,0,160,.5)}
 .vdp b{color:var(--cyan)}
 .spacer{flex:1}
 header .btn{font-size:12px;padding:6px 10px}
@@ -119,6 +120,14 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,24
 .tierbtn.sel{border-color:var(--green);color:var(--green);background:rgba(57,255,20,.08)}
 .tierbtn b{display:block;color:var(--yellow);font-size:11px}
 .tierbtn.t6 b{color:var(--magenta)}
+.efftoggle{font-family:'Share Tech Mono';font-size:11px;margin-top:9px;cursor:pointer;color:var(--cyan);
+  border:1px solid var(--line);border-radius:4px;padding:6px 9px;display:inline-block;user-select:none}
+.efftoggle:hover{border-color:var(--cyan)}
+.efflist{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.efflist .er{font-size:13px;line-height:1.35;color:var(--txt2)}
+.efflist .er b{font-family:'Share Tech Mono';color:var(--yellow);margin-right:6px}
+.efflist .er.t6 b{color:var(--magenta)}
+.efflist .er .pr{font-family:'Share Tech Mono';color:var(--green);margin-left:6px}
 
 .build-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .build-item .bn{flex:1}
@@ -169,7 +178,8 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,24
 @media(max-width:760px){
   header{padding:9px 12px;gap:10px}
   .logo{font-size:17px}
-  .vdp{font-size:8px;letter-spacing:.5px;white-space:normal;flex-basis:100%;order:5}
+  .vdp{font-size:11px;letter-spacing:1px;white-space:normal;flex-basis:100%;order:5;text-align:center;padding:6px 8px;
+    background:rgba(255,0,160,.08);box-shadow:0 0 10px rgba(255,0,160,.25)}
   .wrap{padding:12px;gap:14px;padding-bottom:84px}
   /* inputs at 16px stop iOS auto-zoom on focus */
   input,select{font-size:16px;padding:11px 12px}
@@ -215,7 +225,7 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,24
 <header>
   <div class="logo">NIGHT<b>CITY</b><span>//</span>2099</div>
   <span class="tag-2099">GESTOR DE EQUIPO · LEGADO</span>
-  <span class="vdp">DEVELOPED BY <b>VDP</b> · VULGAR DISPLAY OF POWER, 2099</span>
+  <span class="vdp">DEVELOPED BY <b>VDV</b> · VULGAR DISPLAY OF VIOLENCE, 2099</span>
   <div class="spacer"></div>
   <select id="playerSelect" style="width:auto;min-width:150px"></select>
   <button class="btn" id="newPlayerBtn">+ Personaje</button>
@@ -488,6 +498,7 @@ function selectedTier(slot,name){const it=cur().items.find(x=>x.kind==='implant'
 function applySort(arr,priceOf){const s=$('sortBy')?$('sortBy').value:'default';if(s==='default')return arr;
   const a=arr.slice();a.sort((x,y)=>{const px=priceOf(x),py=priceOf(y);const vx=px==null?Infinity:px,vy=py==null?Infinity:py;return s==='price-asc'?vx-vy:vy-vx;});return a;}
 function cheapestTierPrice(it){const t=it.tiers.find(t=>t.price!=null);return t?t.price:null;}
+function toggleEff(btn){const d=btn.parentNode.querySelector('.efflist');if(!d)return;const show=d.style.display==='none'||!d.style.display;d.style.display=show?'flex':'none';btn.textContent=show?'▴ Ocultar efectos':'▾ Ver efectos por tier';}
 
 /* ---------- RENDER: catalog ---------- */
 function renderCatalog(){
@@ -517,7 +528,19 @@ function renderCatalog(){
           onclick='addItem(${JSON.stringify({kind:'implant',slot:activeSlot,name:it.name,tier:t.tier,price:t.price,carga:c})})'>
           T${t.tier}<b>${t.price==null?'✦':'€$'+Number(t.price).toLocaleString('es-AR')}</b></div>`;
       });
-      h+=`</div></div>`;
+      h+=`</div>`;
+      // visible per-tier effects (works on mobile, no hover needed)
+      const anyEff=it.tiers.some(t=>t.effect);
+      if(anyEff){
+        h+=`<div class="efftoggle" onclick="toggleEff(this)">▾ Ver efectos por tier</div>
+          <div class="efflist" style="display:none">`;
+        it.tiers.forEach(t=>{
+          const pr=t.price==null?'✦ legendario':'€$'+Number(t.price).toLocaleString('es-AR');
+          h+=`<div class="er ${t.tier===6?'t6':''}"><b>T${t.tier}</b>${(t.effect||'sin descripción').replace(/</g,'&lt;')}<span class="pr">${pr}</span></div>`;
+        });
+        h+=`</div>`;
+      }
+      h+=`</div>`;
     });
     list.innerHTML=h||'<div class="empty">Sin resultados.</div>';
   }
@@ -689,7 +712,7 @@ $('ioPrint').onclick=()=>{const b=cur();const t=totals();
     <div class="p-stats"><span>Billetera: ${fmt(num(b.wallet))}</span><span>Gastado: ${fmt(t.spent)}</span><span>Restante: ${fmt(t.left)}</span><span>Carga: ${t.carga}/${t.max}</span></div>
     ${body}
     ${b.note?`<div class="p-grp">Notas</div><div style="font-size:12px">${(b.note||'').replace(/</g,'&lt;')}</div>`:''}
-    <div class="p-foot">Developed by VDP · Vulgar Display of Power, 2099</div>`;
+    <div class="p-foot">Developed by VDV · Vulgar Display of Violence, 2099</div>`;
   window.print();
 };
 
